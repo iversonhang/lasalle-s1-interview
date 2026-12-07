@@ -720,8 +720,11 @@
        APPLICATION JAVASCRIPT
   ====================================================================== -->
   <script>
-    // Gemini API Configuration
-    const apiKey = "AQ.Ab8RN6Keb_gfBSvcDSDVeSdmuBMB95sbdX18csm-6X1E7ytMdQ";
+    // Gemini API Configuration (Injected via GitHub Actions Secret or saved locally in browser)
+    const INJECTED_API_KEY = "__GEMINI_API_KEY__";
+    const apiKey = INJECTED_API_KEY.startsWith("__")
+      ? (localStorage.getItem("lsc_gemini_api_key") || "")
+      : INJECTED_API_KEY;
     const GEMINI_MODEL = "gemini-3-flash-preview";
     const STORAGE_KEY_USED_QUESTIONS = "lsc_used_questions";
 
