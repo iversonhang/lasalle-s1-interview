@@ -1,0 +1,2499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Salle College — S1 Admissions Interview Simulator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display for academic prestige -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <!-- Font Awesome for clean icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lasalle: {
+              maroon: '#7A0019',
+              maroonDark: '#540011',
+              maroonLight: '#9E1B34',
+              navy: '#0F2342',
+              gold: '#C5A059',
+              goldLight: '#E5C98B',
+              cream: '#FAF8F5',
+              slate: '#1E293B'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom subtle animations for speaking/listening waves */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .pulse-ring {
+      animation: pulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    @keyframes soundWave {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    .wave-bar {
+      animation: soundWave 0.9s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+
+    /* Custom scrollbar for transcript stream */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    @media print {
+      header, footer, #startScreen, #interviewRoom, #toastBanner, #confirmModal, .no-print {
+        display: none !important;
+      }
+      #reportScreen {
+        display: block !important;
+      }
+      body {
+        background: white !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-lasalle-cream text-slate-800 font-sans min-h-screen flex flex-col selection:bg-lasalle-maroon selection:text-white">
+
+  <!-- Top Academic Header -->
+  <header class="bg-gradient-to-r from-lasalle-maroon via-lasalle-maroonDark to-lasalle-navy text-white shadow-md border-b-4 border-lasalle-gold sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- School Crest & Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 border-2 border-lasalle-gold flex items-center justify-center shrink-0 shadow-inner">
+          <i class="fa-solid fa-star text-lasalle-gold text-lg sm:text-xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-serif font-bold text-base sm:text-xl tracking-wide leading-tight">La Salle College</h1>
+            <span class="hidden sm:inline-block text-[11px] uppercase tracking-widest bg-lasalle-gold/20 text-lasalle-goldLight border border-lasalle-gold/40 px-2 py-0.5 rounded-full font-semibold">
+              Fides et Opera
+            </span>
+          </div>
+          <p class="text-xs text-rose-100/90">S1 Admissions Interview &amp; English Grammar Coach</p>
+        </div>
+      </div>
+
+      <!-- Active Session Controls (Timer, Voice Selector & Auto-Speak) -->
+      <div id="headerSessionControls" class="hidden flex items-center gap-2 sm:gap-2.5">
+        <!-- Quick Voice Selector in Header -->
+        <select
+          id="headerVoiceSelect"
+          onchange="syncVoiceSelection(this.value)"
+          class="hidden md:block max-w-[165px] px-2.5 py-1.5 rounded-xl bg-white/10 text-white text-xs border border-white/20 outline-none focus:border-lasalle-gold"
+          title="Interviewer English Voice"
+        ></select>
+
+        <!-- 10-Min Countdown Timer -->
+        <div class="bg-lasalle-navy/90 border border-lasalle-gold/50 px-3 py-1.5 rounded-xl flex items-center gap-2 shadow-inner" title="Remaining Interview Time">
+          <i class="fa-regular fa-clock text-lasalle-gold text-sm"></i>
+          <span id="timerDisplay" class="font-mono font-bold text-sm sm:text-base tracking-wider text-white">10:00</span>
+        </div>
+
+        <!-- Auto-Speak Toggle -->
+        <button id="muteToggleBtn" onclick="toggleMute()" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition border border-white/15 flex items-center gap-1.5 text-xs font-medium" title="Toggle Auto-Speak Voice">
+          <i id="muteIcon" class="fa-solid fa-volume-high text-sm text-lasalle-goldLight"></i>
+          <span class="hidden sm:inline" id="autoSpeakLabel">Auto-Speak</span>
+        </button>
+
+        <!-- Restart to Main Page -->
+        <button onclick="confirmRestartToMain()" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition border border-white/15 flex items-center gap-1.5 text-xs font-medium" title="Restart and Return to Main Page">
+          <i class="fa-solid fa-house text-sm text-rose-200"></i>
+          <span class="hidden sm:inline">Main Page</span>
+        </button>
+
+        <!-- End Session & Report -->
+        <button onclick="confirmEndEarly()" class="px-3 py-2 rounded-xl bg-lasalle-gold hover:bg-amber-500 text-lasalle-navy text-xs sm:text-sm font-bold shadow-sm transition">
+          Finish &amp; Report
+        </button>
+      </div>
+    </div>
+
+    <!-- Stage Progress Bar (Visible during interview) -->
+    <div id="progressBarContainer" class="hidden bg-lasalle-navy h-1.5 w-full">
+      <div id="progressBarFill" class="bg-lasalle-gold h-full transition-all duration-500 ease-out" style="width: 16%;"></div>
+    </div>
+  </header>
+
+  <!-- Notification Banner (Replaces alert/confirm) -->
+  <div id="toastBanner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-lasalle-gold/50 flex items-center justify-between gap-3 transition-all">
+    <div class="flex items-center gap-2.5 text-sm">
+      <i id="toastIcon" class="fa-solid fa-circle-info text-lasalle-gold"></i>
+      <span id="toastMessage">Message here</span>
+    </div>
+    <button onclick="hideToast()" class="text-slate-400 hover:text-white p-1">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <!-- Custom Modal for Confirmations -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div id="confirmModalIconWrap" class="w-12 h-12 rounded-2xl bg-lasalle-maroon/10 text-lasalle-maroon flex items-center justify-center mb-4">
+        <i id="confirmModalIcon" class="fa-solid fa-flag-checkered text-xl"></i>
+      </div>
+      <h3 id="confirmModalTitle" class="font-serif font-bold text-xl text-slate-900 mb-2">End Mock Interview Early?</h3>
+      <p id="confirmModalBody" class="text-sm text-slate-600 mb-6 leading-relaxed">
+        You still have time remaining on your 10-minute session. Would you like to conclude now and generate your Final Interview Evaluation Report?
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition">
+          Continue Interview
+        </button>
+        <button id="confirmModalActionBtn" onclick="endInterviewSession()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-lasalle-maroon hover:bg-lasalle-maroonLight text-white shadow-md transition">
+          Generate Report
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col">
+
+    <!-- =====================================================================
+         VIEW 1: WELCOME / START SCREEN
+    ====================================================================== -->
+    <section id="startScreen" class="my-auto">
+      <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+        <!-- Decorative Top Banner -->
+        <div class="bg-gradient-to-r from-lasalle-maroon via-lasalle-maroonLight to-lasalle-maroonDark px-6 sm:px-10 py-8 text-white relative overflow-hidden">
+          <div class="relative z-10 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-lasalle-goldLight text-xs font-semibold tracking-wide mb-3 border border-white/20">
+              <i class="fa-solid fa-graduation-cap"></i> Discretionary Places (DP) Preparation
+            </span>
+            <h2 class="font-serif font-bold text-2xl sm:text-4xl mb-3 leading-tight">
+              Welcome to Your S1 Admissions Mock Interview
+            </h2>
+            <p class="text-rose-100 text-sm sm:text-base leading-relaxed">
+              Practice speaking face-to-face with an AI Admissions Teacher from La Salle College. Every session dynamically crafts a brand-new, non-repeating set of 6 interview stages—including fresh reading passages, situational dilemmas, and instant English grammar coaching.
+            </p>
+          </div>
+          <i class="fa-solid fa-building-columns text-white/5 text-[140px] absolute -right-4 -bottom-6 pointer-events-none"></i>
+        </div>
+
+        <!-- Setup Form & Diagnostics -->
+        <div class="p-6 sm:p-10 space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Left Column: Candidate Details -->
+            <div class="space-y-4">
+              <div>
+                <label for="studentNameInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Candidate's English Name <span class="text-slate-400 font-normal">(Optional)</span>
+                </label>
+                <div class="relative">
+                  <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                  <input
+                    type="text"
+                    id="studentNameInput"
+                    placeholder="e.g., Anson Chan"
+                    class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-lasalle-maroon focus:ring-2 focus:ring-lasalle-maroon/20 outline-none text-sm transition"
+                  />
+                </div>
+              </div>
+
+              <!-- Interviewer Voice Selection -->
+              <div>
+                <label for="voiceSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Interviewer English Voice
+                </label>
+                <div class="flex gap-2">
+                  <select
+                    id="voiceSelect"
+                    class="flex-1 px-3.5 py-3 rounded-xl border border-slate-300 focus:border-lasalle-maroon focus:ring-2 focus:ring-lasalle-maroon/20 outline-none text-sm bg-white transition"
+                  >
+                    <option value="">Loading system voices...</option>
+                  </select>
+                  <button
+                    type="button"
+                    onclick="testSpeakerVoice()"
+                    class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition flex items-center gap-2 shrink-0"
+                    title="Test Speaker Output"
+                  >
+                    <i class="fa-solid fa-volume-high text-lasalle-maroon"></i>
+                    <span>Test</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Microphone Permission Check -->
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div id="micStatusBadge" class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-microphone"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold text-slate-800">Microphone Check</p>
+                    <p id="micStatusText" class="text-xs text-slate-500">Click test to verify voice recognition</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="testMicrophone()"
+                  class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold shadow-sm transition shrink-0"
+                >
+                  Test Mic
+                </button>
+              </div>
+
+              <!-- Question Variety & History Status -->
+              <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-lasalle-gold/40 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <i class="fa-solid fa-shuffle text-lasalle-maroon text-sm"></i>
+                  <div>
+                    <p class="text-xs font-bold text-lasalle-navy">Fresh Question Engine Active</p>
+                    <p id="usedHistorySummary" class="text-[11px] text-slate-600">0 past questions tracked (zero repeats)</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="resetQuestionHistory()"
+                  class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-lasalle-maroon border border-lasalle-gold/40 text-[11px] font-semibold transition shrink-0"
+                  title="Clear tracked question history"
+                >
+                  Reset History
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Column: 6 Interview Stages Overview -->
+            <div class="bg-lasalle-cream rounded-2xl p-5 border border-lasalle-gold/30">
+              <h3 class="font-serif font-bold text-base text-lasalle-maroon mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-lasalle-gold"></i>
+                10-Minute Fresh Interview Roadmap (6 Stages)
+              </h3>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-lasalle-maroon text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <span><strong>Warm-up &amp; Self-Introduction:</strong> Fresh angle on strengths, routines, or achievements</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-lasalle-maroon text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <span><strong>Why La Salle &amp; Lasallian Spirit:</strong> <em>Fides et Opera</em>, brotherhood, sports &amp; music</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-lasalle-maroon text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                  <span><strong>Reading Aloud &amp; Comprehension:</strong> Brand-new 60–85 word passage + reflection question</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-lasalle-maroon text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                  <span><strong>Situational &amp; Moral Judgement:</strong> Realistic P.6 teamwork, honesty &amp; fair play dilemmas</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-lasalle-maroon text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>
+                  <span><strong>Current Affairs / STEM &amp; Thinking:</strong> Hong Kong sustainability, AI, lifestyle &amp; curiosity</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-lasalle-maroon text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">6</span>
+                  <span><strong>Student's Question &amp; Closing:</strong> Thoughtful question for the admissions panel</span>
+                </li>
+              </ul>
+              <div class="mt-4 pt-3 border-t border-lasalle-gold/30 text-xs text-lasalle-navy flex items-center gap-2 font-medium">
+                <i class="fa-solid fa-wand-magic-sparkles text-lasalle-maroon"></i>
+                <span>Includes voice recording playback &amp; instant grammar correction after every answer!</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Start Action Button -->
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100">
+            <p class="text-xs text-slate-500 flex items-center gap-1.5">
+              <i class="fa-solid fa-lightbulb text-lasalle-gold"></i>
+              Tip: Every click of Start generates a unique Question Set ID with zero repeated prompts.
+            </p>
+            <button
+              id="startInterviewBtn"
+              onclick="startInterview()"
+              class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-lasalle-maroon hover:bg-lasalle-maroonLight text-white font-semibold text-base shadow-lg shadow-lasalle-maroon/25 transition transform active:scale-[0.99] flex items-center justify-center gap-3"
+            >
+              <span id="startInterviewBtnLabel">Start 10-Minute Fresh Interview</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 2: INTERVIEW ROOM (CONVERSATION STREAM + INSTANT GRAMMAR COACH)
+    ====================================================================== -->
+    <section id="interviewRoom" class="hidden flex-1 flex flex-col gap-4">
+      <!-- Top Stage Pill, Session Seed Badge & Quick Stats -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="stageBadge" class="px-3.5 py-1.5 rounded-full bg-lasalle-navy text-white border border-lasalle-gold/40 text-xs font-bold tracking-wide shadow-sm">
+            Stage 1 of 6 • Warm-up &amp; Self-Introduction
+          </span>
+          <span id="questionCounter" class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-full border border-slate-200">
+            Turn 1
+          </span>
+          <span id="sessionSeedBadge" class="text-[11px] font-mono font-bold text-lasalle-maroon bg-amber-50 px-2.5 py-1 rounded-full border border-lasalle-gold/50" title="Unique Question Bank Seed for this Session">
+            Session Set #A48F • Fresh Question Bank
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs text-slate-600">
+          <span class="px-3 py-1 rounded-full bg-white border border-slate-200 font-medium">
+            <i class="fa-solid fa-microphone text-lasalle-maroon mr-1"></i>
+            Recordings: <strong id="recordingCountBadge">0</strong>
+          </span>
+          <span class="px-3 py-1 rounded-full bg-white border border-slate-200 font-medium">
+            <i class="fa-solid fa-spell-check text-emerald-600 mr-1"></i>
+            Grammar Fixes: <strong id="grammarFixCountBadge">0</strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- Active Interviewer Header Banner -->
+      <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <!-- Animated Interviewer Avatar -->
+          <div class="relative shrink-0 flex flex-col items-center">
+            <div id="avatarPulseRing" class="hidden absolute inset-0 rounded-full bg-lasalle-gold/40 pulse-ring"></div>
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-lasalle-maroon to-lasalle-navy border-2 border-lasalle-gold flex items-center justify-center text-white shadow-md relative z-10">
+              <i class="fa-solid fa-user-tie text-2xl text-lasalle-goldLight"></i>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-serif font-bold text-base sm:text-lg text-slate-900">Mr. Francis Chan</h3>
+              <span id="interviewerStatusLabel" class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                Ready
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">Senior Admissions Teacher • La Salle College (18 La Salle Road, Kowloon Tsai)</p>
+          </div>
+        </div>
+
+        <!-- Sound Wave Visualizer, Shuffle Question & Replay -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="speakingWaves" class="hidden flex items-center justify-center gap-1 h-6 px-2">
+            <span class="w-1 bg-lasalle-maroon rounded-full wave-bar"></span>
+            <span class="w-1 bg-lasalle-gold rounded-full wave-bar"></span>
+            <span class="w-1 bg-lasalle-navy rounded-full wave-bar"></span>
+            <span class="w-1 bg-lasalle-gold rounded-full wave-bar"></span>
+            <span class="w-1 bg-lasalle-maroon rounded-full wave-bar"></span>
+          </div>
+          <button
+            id="shuffleQuestionBtn"
+            type="button"
+            onclick="shuffleCurrentQuestion()"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-lasalle-navy border border-slate-300 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm"
+            title="Swap for a different question variation in this stage"
+          >
+            <i class="fa-solid fa-shuffle text-lasalle-maroon"></i>
+            <span>Shuffle Question</span>
+          </button>
+          <button
+            type="button"
+            onclick="replayCurrentSpeech()"
+            class="px-3.5 py-2 rounded-xl bg-lasalle-cream hover:bg-amber-100/70 text-lasalle-maroon border border-lasalle-gold/40 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm"
+            title="Replay Latest Question"
+          >
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>Replay</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stage 3 Special Card: Reading Aloud Passage (Shown prominently when in Stage 3) -->
+      <div id="readingPassageCard" class="hidden p-5 rounded-3xl bg-gradient-to-r from-amber-50 to-orange-50/70 border-2 border-lasalle-gold shadow-md">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-lasalle-maroon flex items-center gap-1.5">
+            <i class="fa-solid fa-book-open"></i> Stage 3: Reading Aloud Passage
+          </span>
+          <span class="text-[11px] bg-white px-2.5 py-0.5 rounded-full border border-amber-200 text-slate-600 font-medium">
+            Read clearly &amp; expressively into your mic
+          </span>
+        </div>
+        <p id="readingPassageText" class="font-serif text-base sm:text-lg text-slate-900 leading-relaxed bg-white p-4 sm:p-5 rounded-2xl border border-amber-200/80 shadow-inner">
+          <!-- Dynamic passage injected here -->
+        </p>
+      </div>
+
+      <!-- Interactive Conversation & AI Grammar Coach Stream -->
+      <div id="conversationStream" class="flex-1 space-y-4 overflow-y-auto max-h-[52vh] pr-1 pb-2">
+        <!-- Dynamic Interviewer & Student + AI Coach cards injected here -->
+      </div>
+
+      <!-- Thinking Indicator when Gemini is analyzing speech & grammar -->
+      <div id="thinkingIndicator" class="hidden p-4 rounded-2xl bg-white border border-lasalle-gold/50 shadow-sm flex items-center justify-center gap-3 text-lasalle-navy text-sm font-semibold">
+        <i class="fa-solid fa-circle-notch fa-spin text-lasalle-maroon text-lg"></i>
+        <span>Mr. Chan is reviewing your grammar, vocabulary &amp; preparing the next question...</span>
+      </div>
+
+      <!-- Bottom Control Bar: Record Answer + Live Audio Level Visualizer + Editable Transcript -->
+      <div class="bg-white rounded-3xl shadow-xl border border-slate-200/90 p-4 sm:p-5 flex flex-col gap-3.5">
+        <!-- Top Row: Recording Status, Live Audio Level Bars & Duration -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="studentAnswerBox" class="text-xs sm:text-sm font-bold text-lasalle-navy flex items-center gap-2">
+            <i class="fa-solid fa-microphone-lines text-lasalle-maroon"></i>
+            <span>Your Spoken Answer (Audio Recorded + Editable Transcript)</span>
+          </label>
+
+          <!-- Live Recording Visualizer Pill -->
+          <div id="recordingVisualizerPill" class="hidden flex items-center gap-2.5 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-bold">
+            <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+            <span>Recording</span>
+            <span id="recordDurationDisplay" class="font-mono">00:00</span>
+            <!-- 8 Live Audio Level Bars -->
+            <div id="liveLevelBars" class="flex items-end gap-0.5 h-3.5 w-12">
+              <span class="w-1 bg-red-500 rounded-full transition-all duration-75" style="height: 20%;"></span>
+              <span class="w-1 bg-red-500 rounded-full transition-all duration-75" style="height: 30%;"></span>
+              <span class="w-1 bg-red-500 rounded-full transition-all duration-75" style="height: 20%;"></span>
+              <span class="w-1 bg-red-500 rounded-full transition-all duration-75" style="height: 40%;"></span>
+              <span class="w-1 bg-red-500 rounded-full transition-all duration-75" style="height: 25%;"></span>
+              <span class="w-1 bg-red-500 rounded-full transition-all duration-75" style="height: 35%;"></span>
+              <span class="w-1 bg-red-500 rounded-full transition-all duration-75" style="height: 20%;"></span>
+              <span class="w-1 bg-red-500 rounded-full transition-all duration-75" style="height: 30%;"></span>
+            </div>
+          </div>
+
+          <!-- Pending Audio Attached Badge (Shown after stopping mic before submit) -->
+          <div id="pendingAudioBadge" class="hidden flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+            <span>Voice Recording Ready</span>
+            <button type="button" onclick="playPendingRecording()" class="underline hover:text-emerald-950 font-bold ml-1">
+              Preview
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Editable Transcription Box -->
+        <textarea
+          id="studentAnswerBox"
+          rows="2"
+          placeholder="Click 'Record Answer' to speak into your microphone, or type/fix any speech-to-text words here before submitting..."
+          class="w-full p-3.5 rounded-2xl border border-slate-300 focus:border-lasalle-maroon focus:ring-2 focus:ring-lasalle-maroon/20 outline-none text-sm sm:text-base text-slate-800 resize-none transition leading-relaxed"
+        ></textarea>
+
+        <!-- Action Buttons: Record Answer + Clear + Submit + Finish -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <!-- Primary Voice Recording Button -->
+          <button
+            id="micToggleBtn"
+            type="button"
+            onclick="toggleRecording()"
+            class="px-5 py-3.5 rounded-2xl bg-lasalle-navy hover:bg-slate-800 text-white font-semibold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2.5"
+          >
+            <i id="micBtnIcon" class="fa-solid fa-microphone text-lasalle-gold text-lg"></i>
+            <span id="micBtnLabel">Record Answer</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="clearAnswerBox()"
+              class="px-3.5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition"
+              title="Clear Text & Recording"
+            >
+              Clear
+            </button>
+
+            <button
+              id="submitAnswerBtn"
+              type="button"
+              onclick="submitStudentAnswer()"
+              class="flex-1 sm:flex-initial px-6 py-3.5 rounded-2xl bg-lasalle-maroon hover:bg-lasalle-maroonLight text-white font-semibold text-sm sm:text-base shadow-md shadow-lasalle-maroon/20 transition flex items-center justify-center gap-2"
+            >
+              <span>Submit Answer</span>
+              <i class="fa-solid fa-paper-plane text-xs"></i>
+            </button>
+
+            <button
+              type="button"
+              onclick="confirmEndEarly()"
+              class="hidden lg:flex px-4 py-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-lasalle-navy border border-lasalle-gold/50 font-semibold text-sm transition items-center gap-1.5"
+              title="Conclude session and view full grammar & audio report"
+            >
+              <i class="fa-solid fa-chart-simple text-lasalle-maroon"></i>
+              <span>End &amp; View Full Report</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 3: COMPREHENSIVE END-OF-SESSION EVALUATION REPORT CARD
+    ====================================================================== -->
+    <section id="reportScreen" class="hidden space-y-6">
+      <!-- Report Loading State -->
+      <div id="reportLoadingState" class="bg-white rounded-3xl shadow-xl border border-slate-200 p-10 text-center space-y-4">
+        <div class="w-16 h-16 rounded-full bg-lasalle-maroon/10 text-lasalle-maroon flex items-center justify-center mx-auto">
+          <i class="fa-solid fa-award text-3xl animate-bounce"></i>
+        </div>
+        <h3 class="font-serif font-bold text-2xl text-slate-900">Compiling Your Admissions &amp; Grammar Report...</h3>
+        <p class="text-sm text-slate-600 max-w-md mx-auto">
+          Mr. Chan is reviewing your spoken recordings, grammatical accuracy, and Lasallian spirit across all responses.
+        </p>
+      </div>
+
+      <!-- Generated Report Content -->
+      <div id="reportContent" class="hidden bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+        <!-- Report Banner -->
+        <div class="bg-gradient-to-r from-lasalle-maroon via-lasalle-maroonDark to-lasalle-navy px-6 sm:px-8 py-7 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-4 border-lasalle-gold">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-lasalle-goldLight font-bold">Official Mock Assessment • Fides et Opera</span>
+            <h2 class="font-serif font-bold text-2xl sm:text-3xl mt-1">S1 Admissions &amp; English Grammar Report</h2>
+            <p id="reportCandidateMeta" class="text-sm text-rose-100 mt-1">Candidate: Student • Completed Responses: 0</p>
+          </div>
+          <div class="bg-white/10 border border-lasalle-gold/50 rounded-2xl px-5 py-3 text-center shrink-0">
+            <span class="block text-[11px] uppercase tracking-wider text-lasalle-goldLight">Overall Readiness</span>
+            <span id="overallGradeBadge" class="font-serif font-bold text-2xl sm:text-3xl text-white">A-</span>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-8">
+          <!-- 4 Core Score Pillars -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Fluency &amp; Grammar</span>
+                <span id="scoreFluency" class="text-sm font-bold text-lasalle-maroon">8.5/10</span>
+              </div>
+              <p id="descFluency" class="text-xs text-slate-600 leading-relaxed">Clear sentence structure and accurate tenses.</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Content &amp; Structure</span>
+                <span id="scoreContent" class="text-sm font-bold text-lasalle-maroon">8.0/10</span>
+              </div>
+              <p id="descContent" class="text-xs text-slate-600 leading-relaxed">Well-organized examples and depth.</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Confidence &amp; Courtesy</span>
+                <span id="scoreConfidence" class="text-sm font-bold text-lasalle-maroon">8.5/10</span>
+              </div>
+              <p id="descConfidence" class="text-xs text-slate-600 leading-relaxed">Polite, articulate delivery.</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Lasallian Spirit</span>
+                <span id="scoreLasallian" class="text-sm font-bold text-lasalle-maroon">8.5/10</span>
+              </div>
+              <p id="descLasallian" class="text-xs text-slate-600 leading-relaxed">Reflects brotherhood, service &amp; fair play.</p>
+            </div>
+          </div>
+
+          <!-- Executive Summary -->
+          <div class="p-5 rounded-2xl bg-lasalle-cream border border-lasalle-gold/40">
+            <h4 class="font-serif font-bold text-base text-lasalle-maroon mb-2">Interviewer's Overall Remarks</h4>
+            <p id="reportSummaryText" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <!-- Strengths & Areas to Improve -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-3">
+              <h4 class="font-bold text-sm uppercase tracking-wider text-emerald-700 flex items-center gap-2">
+                <i class="fa-solid fa-circle-check"></i> Key Strengths
+              </h4>
+              <ul id="reportStrengthsList" class="space-y-2 text-sm text-slate-700"></ul>
+            </div>
+
+            <div class="space-y-3">
+              <h4 class="font-bold text-sm uppercase tracking-wider text-amber-700 flex items-center gap-2">
+                <i class="fa-solid fa-arrow-trend-up"></i> Areas for Improvement
+              </h4>
+              <ul id="reportImprovementsList" class="space-y-2 text-sm text-slate-700"></ul>
+            </div>
+          </div>
+
+          <!-- Compiled Grammar & Vocabulary Mistake Log Across Entire Session -->
+          <div class="space-y-3 pt-4 border-t border-slate-200">
+            <div class="flex items-center justify-between">
+              <h4 class="font-serif font-bold text-lg text-lasalle-navy flex items-center gap-2">
+                <i class="fa-solid fa-spell-check text-lasalle-maroon"></i>
+                Session Grammar &amp; Vocabulary Mistake Log
+              </h4>
+              <span id="totalMistakesPill" class="px-3 py-1 rounded-full bg-rose-50 text-lasalle-maroon border border-rose-200 text-xs font-bold">
+                0 Corrections Logged
+              </span>
+            </div>
+            <div id="compiledGrammarLogContainer" class="space-y-2.5">
+              <!-- Populated dynamically from all turns -->
+            </div>
+          </div>
+
+          <!-- Complete Turn-by-Turn Recording & Polished Phrasing Archive -->
+          <div class="space-y-3 pt-4 border-t border-slate-200">
+            <h4 class="font-serif font-bold text-lg text-lasalle-navy flex items-center gap-2">
+              <i class="fa-solid fa-headphones text-lasalle-gold"></i>
+              Your Recorded Answers &amp; Polished Model Phrasing
+            </h4>
+            <div id="reportRecordingsContainer" class="space-y-4">
+              <!-- Populated dynamically with audio playback + polished model answer for every turn -->
+            </div>
+          </div>
+
+          <!-- Print / Copy / Restart Actions -->
+          <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 no-print">
+            <div class="flex items-center gap-2.5 w-full sm:w-auto">
+              <button
+                onclick="copyReportToClipboard()"
+                class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition flex items-center justify-center gap-2"
+              >
+                <i class="fa-regular fa-copy"></i>
+                <span>Copy Report</span>
+              </button>
+
+              <button
+                onclick="window.print()"
+                class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition flex items-center justify-center gap-2"
+              >
+                <i class="fa-solid fa-print"></i>
+                <span>Print / Save PDF</span>
+              </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
+              <button
+                onclick="returnToMainPage()"
+                class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2"
+              >
+                <i class="fa-solid fa-house"></i>
+                <span>Return to Main Page</span>
+              </button>
+
+              <button
+                onclick="startNewFreshSessionFromReport()"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-lasalle-maroon hover:bg-lasalle-maroonLight text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2"
+              >
+                <i class="fa-solid fa-shuffle"></i>
+                <span>New Session (Fresh Questions)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-4 text-center text-xs text-slate-400">
+    La Salle College Secondary 1 Admissions Practice Simulator • Dynamic Question Variety &amp; Real-Time English Grammar Coach
+  </footer>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT
+  ====================================================================== -->
+  <script>
+    // Gemini API Configuration
+    const apiKey = "AQ.Ab8RN6Keb_gfBSvcDSDVeSdmuBMB95sbdX18csm-6X1E7ytMdQ";
+    const GEMINI_MODEL = "gemini-3-flash-preview";
+    const STORAGE_KEY_USED_QUESTIONS = "lsc_used_questions";
+
+    // Interview Stages Metadata (Aligned with the 6-stage curriculum)
+    const INTERVIEW_STAGES = [
+      { id: 1, name: "Stage 1 of 6 • Warm-up & Self-Introduction" },
+      { id: 2, name: "Stage 2 of 6 • Why La Salle & Lasallian Spirit" },
+      { id: 3, name: "Stage 3 of 6 • Reading Aloud & Comprehension" },
+      { id: 4, name: "Stage 4 of 6 • Situational & Moral Judgement" },
+      { id: 5, name: "Stage 5 of 6 • Current Affairs / STEM & Thinking" },
+      { id: 6, name: "Stage 6 of 6 • Student's Question & Closing" }
+    ];
+
+    // Comprehensive Multi-Variant Offline Bank (6+ unique variations per stage & 6 distinct Reading Passages)
+    const QUESTION_BANK = {
+      1: [
+        {
+          id: "s1_strengths_hobbies",
+          angle: "Personal Strengths & Hobbies",
+          prompt: "Good morning! Welcome to La Salle College. To begin, could you introduce yourself and share two personal strengths along with a hobby you genuinely enjoy?"
+        },
+        {
+          id: "s1_family_weekends",
+          angle: "Family & Weekend Routines",
+          prompt: "Good morning and welcome to La Salle College! Please tell me a little about yourself, your family, and how you usually spend a typical Sunday together."
+        },
+        {
+          id: "s1_proudest_achievement",
+          angle: "Proudest P.5/P.6 Achievement",
+          prompt: "Good morning! We are glad to meet you today. After introducing yourself briefly, tell me about your proudest achievement in Primary 5 or Primary 6 and what it taught you."
+        },
+        {
+          id: "s1_favorite_book_curiosity",
+          angle: "Favorite Book & Intellectual Curiosity",
+          prompt: "Welcome to La Salle College! Could you introduce yourself and tell me about a favorite book or subject that sparks your curiosity outside the classroom?"
+        },
+        {
+          id: "s1_three_words_personality",
+          angle: "Three Words Describing Yourself",
+          prompt: "Good morning! Please introduce yourself, and choose three adjectives your primary school teachers or classmates would use to describe you—and why."
+        },
+        {
+          id: "s1_leadership_service_role",
+          angle: "School Role & Responsibility",
+          prompt: "Good morning and welcome! Tell me about yourself and any class duty, prefect role, or team responsibility you have taken on in primary school."
+        }
+      ],
+      2: [
+        {
+          id: "s2_fides_et_opera",
+          angle: "School Motto: Fides et Opera",
+          prompt: "La Salle College's motto is 'Fides et Opera', meaning Faith and Good Works. What does 'Good Works' mean to a twelve-year-old student, and how have you practiced it?"
+        },
+        {
+          id: "s2_holistic_balance",
+          angle: "Holistic Balance of Academics, Sports & Music",
+          prompt: "La Salle College is well known for balancing strong academics with sports, music, and debate. Which school team, orchestra, or club at 18 La Salle Road would you hope to join, and how could you contribute?"
+        },
+        {
+          id: "s2_lasallian_brotherhood",
+          angle: "Lasallian Brotherhood & Spirit",
+          prompt: "Students and alumni often talk about the 'Lasallian Spirit' and brotherhood. Why do you think supportive friendships among schoolmates matter so much in secondary school?"
+        },
+        {
+          id: "s2_why_lasalle_campus",
+          angle: "Why La Salle College Specifically",
+          prompt: "Hong Kong has many secondary schools. What specifically inspired you and your parents to apply to La Salle College for Secondary 1?"
+        },
+        {
+          id: "s2_serving_underprivileged",
+          angle: "Serving the Community",
+          prompt: "Founded by the De La Salle Brothers in 1932, our school emphasizes caring for the less fortunate. If you joined our Community Youth Club, what service project would you suggest?"
+        },
+        {
+          id: "s2_adapting_emi_environment",
+          angle: "Transitioning to an EMI Boys' School",
+          prompt: "Moving from primary school to an English-medium secondary school brings new subjects and higher expectations. How have you prepared yourself for this exciting step?"
+        }
+      ],
+      3: [
+        {
+          id: "s3_harbor_conservation",
+          angle: "Hong Kong Harbor & Green Technology",
+          passage: "Victoria Harbour has always been the beating heart of Hong Kong. Today, young engineers and environmental groups are testing solar-powered harbor cleaners and coral restoration frames beneath the piers. Even primary students can help protect marine life by refusing single-use plastics and keeping our country parks clean.",
+          readPrompt: "Now I would like to hear your English reading fluency. Please read the passage on your screen about Victoria Harbour aloud clearly and at a natural pace.",
+          followupPrompt: "Thank you for reading clearly. Based on that passage, what is one practical habit students in Hong Kong can adopt to protect our harbor and marine environment?"
+        },
+        {
+          id: "s3_youth_sports_teamwork",
+          angle: "Teamwork & Resilience in Youth Sports",
+          passage: "True sportsmanship is tested most when a team is trailing in the final minutes of a match. Instead of blaming teammates for a missed pass, an encouraging captain claps, resets the defense, and lifts everyone's spirit. Winning brings joy, yet learning from defeat builds lasting character.",
+          readPrompt: "Let us move to the Reading Aloud section. Please read the passage shown on your screen expressively and clearly.",
+          followupPrompt: "Well read! Thinking about that passage, why do you think learning from a defeat can sometimes be even more valuable than an easy victory?"
+        },
+        {
+          id: "s3_lasallian_heritage",
+          angle: "Lasallian Heritage & Serving Others",
+          passage: "Over three hundred years ago, Saint John Baptist de La Salle dedicated his life to making quality education accessible to young people from every background. He believed teachers should guide students like older brothers, combining kindness with firm discipline so every learner can discover their talents.",
+          readPrompt: "Please read the short historical passage now displayed on your screen aloud at a steady, confident pace.",
+          followupPrompt: "Thank you. In the passage, Saint John Baptist de La Salle said teachers should guide students like older brothers. How can older students also act as good mentors to younger schoolmates?"
+        },
+        {
+          id: "s3_space_science_discovery",
+          angle: "Space Exploration & Scientific Curiosity",
+          passage: "Every satellite orbiting Earth began with a curious student asking a bold question. From tracking typhoons across the South China Sea to studying distant exoplanets, space science relies on teamwork between programmers, physicists, and biologists who never give up when an experiment fails.",
+          readPrompt: "Next is our Reading Aloud exercise. Please read the science passage on your screen aloud clearly.",
+          followupPrompt: "Nice reading! According to the passage, why is not giving up after a failed experiment so important for scientists and students alike?"
+        },
+        {
+          id: "s3_community_kindness",
+          angle: "Intergenerational Kindness in Hong Kong",
+          passage: "In a fast-paced city like Hong Kong, elderly neighbors living in older estates sometimes feel lonely. When student volunteers visit them to teach smartphone basics or simply share tea and stories, both generations benefit. Small acts of patience bridge decades and strengthen our neighborhood.",
+          readPrompt: "Please read the passage about community service shown on your screen aloud with clear pronunciation.",
+          followupPrompt: "Thank you for reading that thoughtfully. If you were teaching an elderly neighbor how to use a smartphone, what skill would you show them first and why?"
+        },
+        {
+          id: "s3_ai_and_learning",
+          angle: "Artificial Intelligence & Responsible Learning",
+          passage: "Artificial intelligence can translate languages in seconds and suggest ideas for science projects, yet it cannot replace human curiosity or honesty. A wise student uses technology as a study tool to check understanding, rather than letting a computer do all the thinking.",
+          readPrompt: "Let's practice reading aloud. Please read the passage on your screen about technology and learning clearly.",
+          followupPrompt: "Well done. Following on from that passage, how can a Primary 6 or Secondary 1 student use AI tools responsibly without losing their own critical thinking?"
+        }
+      ],
+      4: [
+        {
+          id: "s4_group_project_freerider",
+          angle: "Group Project Free-Rider Dilemma",
+          prompt: "Imagine you are leading a four-person General Studies project, and one teammate hasn't done their slides the night before the presentation. How would you handle the situation fairly?"
+        },
+        {
+          id: "s4_lost_octopus_wallet",
+          angle: "Finding a Lost Wallet & Octopus Card",
+          prompt: "Suppose you find a wallet containing two hundred dollars and a student Octopus card on the MTR platform while rushing to school. What steps would you take?"
+        },
+        {
+          id: "s4_referee_missed_foul",
+          angle: "Referee Misses a Foul in a Match",
+          prompt: "During a close inter-school basketball or football match, the referee misses a foul that gives your team an unfair advantage. What would you do in that moment?"
+        },
+        {
+          id: "s4_copy_homework_request",
+          angle: "Classmate Asks to Copy Homework",
+          prompt: "Ten minutes before morning assembly, your close friend admits they forgot to finish their English worksheet and asks to copy yours. How would you respond?"
+        },
+        {
+          id: "s4_new_classmate_excluded",
+          angle: "Standing Up for a New Classmate",
+          prompt: "At lunch in Secondary 1, you notice a newly transferred classmate sitting alone while a few boys tease his accent. What would you do?"
+        },
+        {
+          id: "s4_accidental_damage_lab",
+          angle: "Accidental Damage in the Science Lab",
+          prompt: "While tidying up after a science experiment, you accidentally knock over and crack a glass beaker when the teacher is across the room. How would you handle it?"
+        }
+      ],
+      5: [
+        {
+          id: "s5_smartphone_gaming_balance",
+          angle: "Balancing Smartphone & Gaming Time",
+          prompt: "Many teenagers find it challenging to balance homework, sports, and mobile gaming. What personal rules or habits help you manage your screen time wisely?"
+        },
+        {
+          id: "s5_green_energy_recycling_hk",
+          angle: "Green Energy & Waste Reduction in HK",
+          prompt: "Hong Kong is working hard to reduce plastic waste and expand recycling facilities. If you could introduce one eco-friendly initiative at your school, what would it be?"
+        },
+        {
+          id: "s5_ai_safe_learning",
+          angle: "Using AI Safely & Creatively",
+          prompt: "Smart technology and AI are changing how people work and study. What is one exciting way AI could help secondary students learn, and one risk we should watch out for?"
+        },
+        {
+          id: "s5_hosting_overseas_student",
+          angle: "Hosting an Exchange Student in Hong Kong",
+          prompt: "Imagine La Salle College welcomes an exchange student from Australia for one week, and you are his student buddy. Which place in Hong Kong would you take him to first and why?"
+        },
+        {
+          id: "s5_healthy_lifestyle_teens",
+          angle: "Mental & Physical Wellness for Students",
+          prompt: "Secondary school life can be busy with exams and activities. Apart from studying, what do you do to keep both your body and mind healthy?"
+        },
+        {
+          id: "s5_stem_invention_everyday",
+          angle: "STEM Innovation for Everyday Life",
+          prompt: "If you could invent a simple gadget or mobile app to help Hong Kong residents in daily life—such as commuters or elderly citizens—what would it do?"
+        }
+      ],
+      6: [
+        {
+          id: "s6_question_for_panel",
+          angle: "Thoughtful Question for the Admissions Panel",
+          prompt: "We are coming to the end of our interview today. Before we wrap up, do you have a thoughtful question you would like to ask me about life at La Salle College?"
+        },
+        {
+          id: "s6_final_message_to_school",
+          angle: "Final Message to the Admissions Committee",
+          prompt: "Thank you for sharing your thoughts so clearly today. In two or three sentences, what is the one thing you most hope our admissions teachers remember about you?"
+        },
+        {
+          id: "s6_s1_first_year_goal",
+          angle: "Personal Goal for Secondary 1",
+          prompt: "As we conclude our session, imagine yourself wearing the La Salle College uniform next September. What is one personal goal you would set for your first year?"
+        },
+        {
+          id: "s6_gratitude_and_closing",
+          angle: "Gratitude & Closing Question",
+          prompt: "You have done very well today. Before we finish, is there anything else about your talents or interests you didn't get a chance to mention, or a question for me?"
+        },
+        {
+          id: "s6_club_or_tradition_curiosity",
+          angle: "Curiosity About School Traditions",
+          prompt: "We have covered many topics over the past few minutes. To wrap up, what are you most curious to experience at La Salle College, or what would you like to ask me?"
+        },
+        {
+          id: "s6_inspirational_motto_closing",
+          angle: "Closing Reflection on Growth",
+          prompt: "Thank you for a very enjoyable conversation. As our final question, what excites you most about growing from a Primary 6 boy into a Secondary 1 young gentleman?"
+        }
+      ]
+    };
+
+    // Global Application State
+    const state = {
+      studentName: "",
+      sessionSeed: "",
+      sessionScript: null, // Holds the 6-stage fresh question plan for the current session
+      isInterviewActive: false,
+      secondsRemaining: 600, // 10 minutes = 600 seconds
+      timerInterval: null,
+      currentStage: 1,
+      questionCount: 0,
+      stage3SubStep: "read", // "read" -> "comprehension"
+      isMuted: false,
+      selectedVoiceURI: "",
+      lastSpokenText: "",
+      currentQuestion: "",
+      currentReadingPassage: "",
+      // Each item: { id, role: 'interviewer'|'student', text, stage, questionAsked, audioUrl, audioDurationSec, coachFeedback }
+      conversationHistory: [],
+      isRecording: false,
+      recognition: null,
+      mediaRecorder: null,
+      audioChunks: [],
+      pendingAudioUrl: null,
+      pendingAudioDuration: 0,
+      recordStartTime: 0,
+      recordTimerInterval: null,
+      audioContext: null,
+      analyserNode: null,
+      micStream: null,
+      visualizerRafId: null,
+      isProcessingAI: false
+    };
+
+    // =========================================================================
+    // 1. INITIALIZATION, QUESTION HISTORY TRACKING & TTS
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      populateVoices();
+      if (typeof speechSynthesis !== "undefined" && speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = populateVoices;
+      }
+      setupSpeechRecognition();
+      updateUsedHistoryUI();
+    });
+
+    function populateVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return;
+
+      const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+      const listToUse = enVoices.length ? enVoices : voices;
+
+      const preferred = listToUse.find(v => /uk|british|daniel|arthur|oliver|george|google uk english male/i.test(v.name))
+        || listToUse.find(v => /google|natural|enhanced|premium/i.test(v.name))
+        || listToUse[0];
+
+      if (!state.selectedVoiceURI && preferred) {
+        state.selectedVoiceURI = preferred.voiceURI;
+      }
+
+      const optionsHTML = listToUse.map(v =>
+        `<option value="${escapeHTML(v.voiceURI)}" ${v.voiceURI === state.selectedVoiceURI ? "selected" : ""}>${escapeHTML(v.name)} (${escapeHTML(v.lang)})</option>`
+      ).join("");
+
+      const v1 = document.getElementById("voiceSelect");
+      const v2 = document.getElementById("headerVoiceSelect");
+      if (v1) v1.innerHTML = optionsHTML;
+      if (v2) v2.innerHTML = optionsHTML;
+    }
+
+    function getUsedQuestionHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_USED_QUESTIONS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function recordUsedQuestionIds(ids) {
+      try {
+        const existing = getUsedQuestionHistory();
+        const combined = Array.from(new Set([...existing, ...ids.filter(Boolean)]));
+        // Keep last 60 entries so the cycle refreshes cleanly after full coverage
+        const trimmed = combined.slice(-60);
+        localStorage.setItem(STORAGE_KEY_USED_QUESTIONS, JSON.stringify(trimmed));
+        updateUsedHistoryUI();
+      } catch (e) {}
+    }
+
+    function resetQuestionHistory() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_USED_QUESTIONS);
+      } catch (e) {}
+      updateUsedHistoryUI();
+      showToast("Question history cleared! All question banks are reset.");
+    }
+
+    function updateUsedHistoryUI() {
+      const el = document.getElementById("usedHistorySummary");
+      if (!el) return;
+      const count = getUsedQuestionHistory().length;
+      el.textContent = count === 0
+        ? "0 past questions tracked (100% fresh pool ready)"
+        : `${count} past question${count === 1 ? "" : "s"} tracked & excluded from next session`;
+    }
+
+    function generateSessionSeed() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 4; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function pickFreshVariantFromBank(stageNum, extraExcludeIds = []) {
+      const pool = QUESTION_BANK[stageNum] || [];
+      if (pool.length === 0) return null;
+
+      const usedIds = new Set([...getUsedQuestionHistory(), ...extraExcludeIds]);
+      let available = pool.filter(item => !usedIds.has(item.id));
+
+      // If all variants in this stage were already used, reset for this stage so it still picks randomly
+      if (available.length === 0) {
+        available = pool.filter(item => !extraExcludeIds.includes(item.id));
+        if (available.length === 0) available = pool;
+      }
+
+      const chosen = available[Math.floor(Math.random() * available.length)];
+      return chosen;
+    }
+
+    // Build a complete 6-stage session script using Gemini (with non-repeating seeds) + fallback bank
+    async function generateFreshSessionScript(studentName) {
+      const usedHistory = getUsedQuestionHistory();
+      const fallbackPlan = {
+        stage1: pickFreshVariantFromBank(1),
+        stage2: pickFreshVariantFromBank(2),
+        stage3: pickFreshVariantFromBank(3),
+        stage4: pickFreshVariantFromBank(4),
+        stage5: pickFreshVariantFromBank(5),
+        stage6: pickFreshVariantFromBank(6)
+      };
+
+      const seedThemes = [
+        "Focus on intellectual curiosity, sportsmanship, and community service in Kowloon",
+        "Focus on resilience, music/arts teamwork, and environmental stewardship in Hong Kong",
+        "Focus on honesty, peer mentorship, and STEM problem-solving",
+        "Focus on Lasallian brotherhood, healthy digital habits, and cultural openness"
+      ];
+      const randomTheme = seedThemes[Math.floor(Math.random() * seedThemes.length)];
+
+      const prompt = `Generate a brand-new, non-repeating 6-stage Secondary 1 Discretionary Places admissions interview script for La Salle College (Hong Kong, Motto: "Fides et Opera").
+Session Seed: #${state.sessionSeed}
+Candidate Name: ${studentName}
+Thematic Angle: ${randomTheme}
+Previously Used Question Angles/IDs to AVOID repeating: ${usedHistory.slice(-18).join(", ") || "None"}
+
+Requirements for each stage (keep spoken prompts natural, warm, concise, and suited to an 11-12 year old Primary 6 student in Hong Kong):
+- stage1: Warm greeting + fresh self-introduction question (e.g., personal strengths & hobbies, family weekend routine, proudest P.5/P.6 achievement, or favorite book).
+- stage2: Why La Salle College & Lasallian spirit ("Fides et Opera", holistic balance of academics/sports/music, or brotherhood).
+- stage3:
+  - passage: A fresh, engaging 60-85 word English reading aloud passage (choose a fresh theme like Hong Kong harbor conservation, youth sports teamwork, space discovery, community kindness, or AI & learning).
+  - readPrompt: Short spoken instruction asking the student to read the passage on screen aloud.
+  - followupPrompt: One specific comprehension/reflection question directly tied to that exact passage.
+- stage4: Realistic P.6 situational/moral dilemma (e.g., group project free-rider, lost Octopus card, referee missed foul, classmate copying homework, standing up for a new classmate).
+- stage5: Current affairs / STEM / everyday thinking topic in Hong Kong (e.g., balancing smartphone/gaming time, green energy & recycling in HK, safe AI learning, hosting an overseas student, healthy student lifestyle).
+- stage6: Thoughtful closing question inviting the candidate to ask a question or share a final takeaway with the admissions panel.`;
+
+      const payload = {
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 1.0,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              stage1: {
+                type: "OBJECT",
+                properties: {
+                  angle: { type: "STRING" },
+                  prompt: { type: "STRING" }
+                },
+                required: ["angle", "prompt"]
+              },
+              stage2: {
+                type: "OBJECT",
+                properties: {
+                  angle: { type: "STRING" },
+                  prompt: { type: "STRING" }
+                },
+                required: ["angle", "prompt"]
+              },
+              stage3: {
+                type: "OBJECT",
+                properties: {
+                  angle: { type: "STRING" },
+                  passage: { type: "STRING" },
+                  readPrompt: { type: "STRING" },
+                  followupPrompt: { type: "STRING" }
+                },
+                required: ["angle", "passage", "readPrompt", "followupPrompt"]
+              },
+              stage4: {
+                type: "OBJECT",
+                properties: {
+                  angle: { type: "STRING" },
+                  prompt: { type: "STRING" }
+                },
+                required: ["angle", "prompt"]
+              },
+              stage5: {
+                type: "OBJECT",
+                properties: {
+                  angle: { type: "STRING" },
+                  prompt: { type: "STRING" }
+                },
+                required: ["angle", "prompt"]
+              },
+              stage6: {
+                type: "OBJECT",
+                properties: {
+                  angle: { type: "STRING" },
+                  prompt: { type: "STRING" }
+                },
+                required: ["angle", "prompt"]
+              }
+            },
+            required: ["stage1", "stage2", "stage3", "stage4", "stage5", "stage6"]
+          }
+        }
+      };
+
+      try {
+        const rawJson = await callGeminiWithBackoff(payload, 1);
+        const generated = JSON.parse(rawJson);
+
+        const plan = {
+          stage1: { id: `ai_s1_${state.sessionSeed}`, ...generated.stage1 },
+          stage2: { id: `ai_s2_${state.sessionSeed}`, ...generated.stage2 },
+          stage3: { id: `ai_s3_${state.sessionSeed}`, ...generated.stage3 },
+          stage4: { id: `ai_s4_${state.sessionSeed}`, ...generated.stage4 },
+          stage5: { id: `ai_s5_${state.sessionSeed}`, ...generated.stage5 },
+          stage6: { id: `ai_s6_${state.sessionSeed}`, ...generated.stage6 }
+        };
+
+        recordUsedQuestionIds([
+          plan.stage1.angle,
+          plan.stage2.angle,
+          plan.stage3.angle,
+          plan.stage4.angle,
+          plan.stage5.angle,
+          plan.stage6.angle
+        ]);
+        return plan;
+      } catch (err) {
+        // Use the non-repeating offline bank seamlessly
+        recordUsedQuestionIds([
+          fallbackPlan.stage1.id,
+          fallbackPlan.stage2.id,
+          fallbackPlan.stage3.id,
+          fallbackPlan.stage4.id,
+          fallbackPlan.stage5.id,
+          fallbackPlan.stage6.id
+        ]);
+        return fallbackPlan;
+      }
+    }
+
+    function syncVoiceSelection(voiceURI) {
+      state.selectedVoiceURI = voiceURI;
+      const v1 = document.getElementById("voiceSelect");
+      const v2 = document.getElementById("headerVoiceSelect");
+      if (v1) v1.value = voiceURI;
+      if (v2) v2.value = voiceURI;
+    }
+
+    function speakText(text, onEndCallback = null) {
+      state.lastSpokenText = text;
+      if (state.isMuted || !("speechSynthesis" in window)) {
+        if (onEndCallback) onEndCallback();
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        const chosen = voices.find(v => v.voiceURI === state.selectedVoiceURI) ||
+                       voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+        if (chosen) utterance.voice = chosen;
+
+        utterance.rate = 0.96;
+        utterance.pitch = 1.0;
+
+        utterance.onstart = () => setSpeakingVisuals(true);
+        utterance.onend = () => {
+          setSpeakingVisuals(false);
+          if (onEndCallback) onEndCallback();
+        };
+        utterance.onerror = () => {
+          setSpeakingVisuals(false);
+          if (onEndCallback) onEndCallback();
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        setSpeakingVisuals(false);
+        if (onEndCallback) onEndCallback();
+      }
+    }
+
+    function setSpeakingVisuals(isSpeaking) {
+      const ring = document.getElementById("avatarPulseRing");
+      const waves = document.getElementById("speakingWaves");
+      const label = document.getElementById("interviewerStatusLabel");
+      if (!ring || !waves || !label) return;
+
+      if (isSpeaking) {
+        ring.classList.remove("hidden");
+        waves.classList.remove("hidden");
+        label.textContent = "Speaking...";
+        label.className = "px-2 py-0.5 rounded-full bg-rose-100 text-[10px] font-bold uppercase tracking-wider text-lasalle-maroon";
+      } else {
+        ring.classList.add("hidden");
+        waves.classList.add("hidden");
+        label.textContent = state.isRecording ? "Listening..." : "Your Turn";
+        label.className = "px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-500";
+      }
+    }
+
+    function testSpeakerVoice() {
+      speakText("Good morning! Welcome to La Salle College. I am Mr. Francis Chan, and I am delighted to meet you today.");
+    }
+
+    function replayCurrentSpeech() {
+      if (state.lastSpokenText) {
+        speakText(state.lastSpokenText);
+      }
+    }
+
+    function toggleMute() {
+      state.isMuted = !state.isMuted;
+      const icon = document.getElementById("muteIcon");
+      const label = document.getElementById("autoSpeakLabel");
+      if (state.isMuted) {
+        window.speechSynthesis.cancel();
+        setSpeakingVisuals(false);
+        icon.className = "fa-solid fa-volume-xmark text-sm text-rose-300";
+        if (label) label.textContent = "Muted";
+        showToast("Auto-speak muted.");
+      } else {
+        icon.className = "fa-solid fa-volume-high text-sm text-lasalle-goldLight";
+        if (label) label.textContent = "Auto-Speak";
+        showToast("Auto-speak enabled.");
+      }
+    }
+
+    // =========================================================================
+    // 2. MICROPHONE RECORDING, SPEECH-TO-TEXT & LIVE AUDIO VISUALIZER
+    // =========================================================================
+    function setupSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+
+      const recognition = new SpeechRec();
+      recognition.lang = "en-GB";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      let baseTranscript = "";
+
+      recognition.onstart = () => {
+        const box = document.getElementById("studentAnswerBox");
+        baseTranscript = box && box.value.trim() ? box.value.trim() + " " : "";
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        let finalChunk = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalChunk += transcript + " ";
+          } else {
+            interim += transcript;
+          }
+        }
+        if (finalChunk) {
+          baseTranscript += finalChunk;
+        }
+        const box = document.getElementById("studentAnswerBox");
+        if (box) {
+          box.value = (baseTranscript + interim).trim();
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error !== "no-speech" && event.error !== "aborted") {
+          console.warn("SpeechRecognition notice:", event.error);
+        }
+      };
+
+      recognition.onend = () => {
+        // Automatically restart speech recognition if the student is still recording
+        if (state.isRecording) {
+          try {
+            recognition.start();
+          } catch (e) {}
+        }
+      };
+
+      state.recognition = recognition;
+    }
+
+    async function testMicrophone() {
+      const badge = document.getElementById("micStatusBadge");
+      const text = document.getElementById("micStatusText");
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(track => track.stop());
+        if (badge) {
+          badge.className = "w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0";
+          badge.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+        }
+        if (text) {
+          text.textContent = "Microphone ready! Voice recording & transcription enabled.";
+          text.className = "text-xs text-emerald-700 font-medium";
+        }
+        showToast("Microphone verified and ready!");
+      } catch (err) {
+        if (badge) {
+          badge.className = "w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0";
+          badge.innerHTML = '<i class="fa-solid fa-microphone-slash"></i>';
+        }
+        if (text) {
+          text.textContent = "Mic blocked or unavailable. You can still type answers.";
+          text.className = "text-xs text-rose-600 font-medium";
+        }
+        showToast("Could not access microphone. Please check browser permissions.", "error");
+      }
+    }
+
+    function toggleRecording() {
+      if (state.isRecording) {
+        stopRecording();
+      } else {
+        startRecording();
+      }
+    }
+
+    async function startRecording() {
+      if (state.isProcessingAI) return;
+
+      // Stop interviewer TTS if still speaking
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        setSpeakingVisuals(false);
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.micStream = stream;
+        state.audioChunks = [];
+
+        if (state.pendingAudioUrl) {
+          URL.revokeObjectURL(state.pendingAudioUrl);
+          state.pendingAudioUrl = null;
+        }
+        document.getElementById("pendingAudioBadge").classList.add("hidden");
+
+        // Setup MediaRecorder
+        const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "";
+        const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) {
+            state.audioChunks.push(e.data);
+          }
+        };
+
+        recorder.onstop = () => {
+          const blob = new Blob(state.audioChunks, { type: recorder.mimeType || "audio/webm" });
+          if (blob.size > 0) {
+            state.pendingAudioUrl = URL.createObjectURL(blob);
+            state.pendingAudioDuration = Math.max(1, Math.round((Date.now() - state.recordStartTime) / 1000));
+            document.getElementById("pendingAudioBadge").classList.remove("hidden");
+          }
+          cleanupMicStream();
+        };
+
+        state.mediaRecorder = recorder;
+        state.recordStartTime = Date.now();
+        state.isRecording = true;
+        recorder.start();
+
+        // Start Speech-to-Text
+        if (state.recognition) {
+          try {
+            state.recognition.start();
+          } catch (e) {}
+        }
+
+        // Start Live Audio Level Visualizer
+        startAudioVisualizer(stream);
+
+        // Start Recording Duration Counter
+        updateRecordDurationUI(0);
+        clearInterval(state.recordTimerInterval);
+        state.recordTimerInterval = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - state.recordStartTime) / 1000);
+          updateRecordDurationUI(elapsed);
+        }, 500);
+
+        // Update Button & Status UI
+        const btn = document.getElementById("micToggleBtn");
+        const icon = document.getElementById("micBtnIcon");
+        const label = document.getElementById("micBtnLabel");
+        btn.className = "px-5 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2.5";
+        icon.className = "fa-solid fa-stop text-white text-lg";
+        label.textContent = "Stop Recording";
+
+        document.getElementById("recordingVisualizerPill").classList.remove("hidden");
+        const statusLabel = document.getElementById("interviewerStatusLabel");
+        if (statusLabel) statusLabel.textContent = "Listening...";
+      } catch (err) {
+        showToast("Microphone access denied. You can type your answer directly in the box.", "error");
+      }
+    }
+
+    function stopRecording() {
+      state.isRecording = false;
+      clearInterval(state.recordTimerInterval);
+
+      if (state.recognition) {
+        try {
+          state.recognition.stop();
+        } catch (e) {}
+      }
+
+      if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
+        try {
+          state.mediaRecorder.stop();
+        } catch (e) {}
+      } else {
+        cleanupMicStream();
+      }
+
+      if (state.visualizerRafId) {
+        cancelAnimationFrame(state.visualizerRafId);
+        state.visualizerRafId = null;
+      }
+
+      // Reset Button & Visualizer UI
+      const btn = document.getElementById("micToggleBtn");
+      const icon = document.getElementById("micBtnIcon");
+      const label = document.getElementById("micBtnLabel");
+      btn.className = "px-5 py-3.5 rounded-2xl bg-lasalle-navy hover:bg-slate-800 text-white font-semibold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2.5";
+      icon.className = "fa-solid fa-microphone text-lasalle-gold text-lg";
+      label.textContent = "Record Answer";
+
+      document.getElementById("recordingVisualizerPill").classList.add("hidden");
+      const statusLabel = document.getElementById("interviewerStatusLabel");
+      if (statusLabel) statusLabel.textContent = "Your Turn";
+    }
+
+    function cleanupMicStream() {
+      if (state.micStream) {
+        state.micStream.getTracks().forEach(track => track.stop());
+        state.micStream = null;
+      }
+      if (state.audioContext && state.audioContext.state !== "closed") {
+        state.audioContext.close().catch(() => {});
+        state.audioContext = null;
+      }
+    }
+
+    function startAudioVisualizer(stream) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const audioCtx = new AudioCtx();
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 32;
+        const source = audioCtx.createMediaStreamSource(stream);
+        source.connect(analyser);
+
+        state.audioContext = audioCtx;
+        state.analyserNode = analyser;
+
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        const barsContainer = document.getElementById("liveLevelBars");
+        const bars = barsContainer ? Array.from(barsContainer.children) : [];
+
+        const renderFrame = () => {
+          if (!state.isRecording || !state.analyserNode) return;
+          state.analyserNode.getByteFrequencyData(dataArray);
+          bars.forEach((bar, idx) => {
+            const val = dataArray[idx % dataArray.length] || 0;
+            const pct = Math.max(18, Math.min(100, Math.round((val / 255) * 100)));
+            bar.style.height = `${pct}%`;
+          });
+          state.visualizerRafId = requestAnimationFrame(renderFrame);
+        };
+        renderFrame();
+      } catch (e) {}
+    }
+
+    function updateRecordDurationUI(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      const el = document.getElementById("recordDurationDisplay");
+      if (el) {
+        el.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+    }
+
+    function playPendingRecording() {
+      if (!state.pendingAudioUrl) return;
+      const audio = new Audio(state.pendingAudioUrl);
+      audio.play().catch(() => showToast("Unable to play recording preview.", "error"));
+    }
+
+    function clearAnswerBox() {
+      if (state.isRecording) {
+        stopRecording();
+      }
+      document.getElementById("studentAnswerBox").value = "";
+      if (state.pendingAudioUrl) {
+        URL.revokeObjectURL(state.pendingAudioUrl);
+        state.pendingAudioUrl = null;
+      }
+      state.pendingAudioDuration = 0;
+      document.getElementById("pendingAudioBadge").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 3. INTERVIEW FLOW, SHUFFLE QUESTION & 10-MINUTE TIMER
+    // =========================================================================
+    async function startInterview() {
+      const startBtn = document.getElementById("startInterviewBtn");
+      const startBtnLabel = document.getElementById("startInterviewBtnLabel");
+      if (startBtn) startBtn.disabled = true;
+      if (startBtnLabel) startBtnLabel.textContent = "Crafting Fresh Questions...";
+
+      const nameInput = document.getElementById("studentNameInput").value.trim();
+      state.studentName = nameInput || "Candidate";
+      state.sessionSeed = generateSessionSeed();
+      state.isInterviewActive = true;
+      state.secondsRemaining = 600; // 10:00
+      state.currentStage = 1;
+      state.questionCount = 1;
+      state.stage3SubStep = "read";
+
+      // Revoke old audio URLs if restarting
+      state.conversationHistory.forEach(item => {
+        if (item.audioUrl) URL.revokeObjectURL(item.audioUrl);
+      });
+      state.conversationHistory = [];
+      document.getElementById("conversationStream").innerHTML = "";
+      updateStatsBadges();
+
+      // Generate a fresh, non-repeating 6-stage question set for this session
+      state.sessionScript = await generateFreshSessionScript(state.studentName);
+
+      if (startBtn) startBtn.disabled = false;
+      if (startBtnLabel) startBtnLabel.textContent = "Start 10-Minute Fresh Interview";
+
+      // Update Session Set Badge
+      const seedBadge = document.getElementById("sessionSeedBadge");
+      if (seedBadge) {
+        seedBadge.textContent = `Session Set #${state.sessionSeed} • Fresh Question Bank`;
+      }
+
+      // Switch Views
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("reportScreen").classList.add("hidden");
+      document.getElementById("interviewRoom").classList.remove("hidden");
+      document.getElementById("headerSessionControls").classList.remove("hidden");
+      document.getElementById("progressBarContainer").classList.remove("hidden");
+
+      updateTimerDisplay();
+      startCountdownTimer();
+      updateStageUI();
+
+      // Deliver Stage 1 Opening Question from the freshly generated session script
+      const openingQuestion = state.sessionScript.stage1.prompt;
+      appendInterviewerMessage(openingQuestion, 1, null);
+    }
+
+    function startNewFreshSessionFromReport() {
+      startInterview();
+    }
+
+    // Allow the student to shuffle/swap the current question on the spot for another fresh variation
+    function shuffleCurrentQuestion() {
+      if (state.isProcessingAI) return;
+      if (state.isRecording) {
+        stopRecording();
+      }
+
+      const stage = state.currentStage;
+      const currentPlanItem = state.sessionScript ? state.sessionScript[`stage${stage}`] : null;
+      const excludeIds = currentPlanItem && currentPlanItem.id ? [currentPlanItem.id] : [];
+      const freshItem = pickFreshVariantFromBank(stage, excludeIds);
+
+      if (!freshItem) return;
+
+      // Update sessionScript with the newly shuffled item
+      if (state.sessionScript) {
+        state.sessionScript[`stage${stage}`] = freshItem;
+      }
+      recordUsedQuestionIds([freshItem.id]);
+
+      if (stage === 3) {
+        state.stage3SubStep = "read";
+        appendInterviewerMessage(freshItem.readPrompt, 3, freshItem.passage);
+      } else {
+        appendInterviewerMessage(freshItem.prompt, stage, null);
+      }
+
+      showToast(`Swapped to a fresh variation (${freshItem.angle})!`);
+    }
+
+    function startCountdownTimer() {
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        if (!state.isInterviewActive) return;
+
+        state.secondsRemaining--;
+        updateTimerDisplay();
+
+        if (state.secondsRemaining === 60) {
+          showToast("1 minute remaining in your mock interview session.", "info");
+        }
+
+        if (state.secondsRemaining <= 0) {
+          clearInterval(state.timerInterval);
+          showToast("Time is up! Generating your Final Evaluation & Grammar Report...", "info");
+          endInterviewSession();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, state.secondsRemaining) / 60);
+      const secs = Math.max(0, state.secondsRemaining) % 60;
+      const display = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      const timerEl = document.getElementById("timerDisplay");
+      timerEl.textContent = display;
+
+      if (state.secondsRemaining <= 60) {
+        timerEl.classList.add("text-amber-300");
+      } else {
+        timerEl.classList.remove("text-amber-300");
+      }
+    }
+
+    function updateStageUI() {
+      const stageObj = INTERVIEW_STAGES.find(s => s.id === state.currentStage) || INTERVIEW_STAGES[0];
+      document.getElementById("stageBadge").textContent = stageObj.name;
+      document.getElementById("questionCounter").textContent = `Turn ${state.questionCount}`;
+
+      const pct = Math.min(100, Math.round((state.currentStage / 6) * 100));
+      document.getElementById("progressBarFill").style.width = `${pct}%`;
+    }
+
+    function updateStatsBadges() {
+      const studentTurns = state.conversationHistory.filter(m => m.role === "student");
+      const recCount = studentTurns.filter(m => !!m.audioUrl).length;
+      const fixCount = studentTurns.reduce((sum, m) => {
+        const mistakes = m.coachFeedback?.grammaticalMistakes || [];
+        return sum + mistakes.length;
+      }, 0);
+
+      document.getElementById("recordingCountBadge").textContent = recCount;
+      document.getElementById("grammarFixCountBadge").textContent = fixCount;
+    }
+
+    function appendInterviewerMessage(text, stage, readingPassage) {
+      state.currentStage = stage;
+      state.currentQuestion = text;
+      updateStageUI();
+
+      // Reading passage card (Stage 3)
+      const readingCard = document.getElementById("readingPassageCard");
+      const readingTextEl = document.getElementById("readingPassageText");
+      if (readingPassage && readingPassage.trim().length > 0) {
+        state.currentReadingPassage = readingPassage;
+        readingTextEl.textContent = readingPassage;
+        readingCard.classList.remove("hidden");
+      } else {
+        readingCard.classList.add("hidden");
+      }
+
+      const msgObj = {
+        id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        role: "interviewer",
+        text: text,
+        stage: stage
+      };
+      state.conversationHistory.push(msgObj);
+
+      const stream = document.getElementById("conversationStream");
+      const card = document.createElement("div");
+      card.className = "bg-white rounded-3xl p-4 sm:p-5 border border-lasalle-gold/40 shadow-sm space-y-2";
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-lasalle-maroon text-lasalle-goldLight text-xs flex items-center justify-center">
+              <i class="fa-solid fa-user-tie"></i>
+            </span>
+            <span class="text-xs font-bold text-lasalle-maroon">Mr. Francis Chan</span>
+            <span class="text-[11px] text-slate-400">• Stage ${stage}</span>
+          </div>
+          <button
+            type="button"
+            onclick="speakText(${JSON.stringify(text).replace(/"/g, "&quot;")})"
+            class="px-2.5 py-1 rounded-lg bg-lasalle-cream hover:bg-amber-100/70 text-lasalle-maroon border border-lasalle-gold/30 text-[11px] font-semibold transition flex items-center gap-1"
+          >
+            <i class="fa-solid fa-volume-high"></i> Replay Voice
+          </button>
+        </div>
+        <p class="text-sm sm:text-base text-slate-900 font-medium leading-relaxed">${escapeHTML(text)}</p>
+      `;
+      stream.appendChild(card);
+      stream.scrollTop = stream.scrollHeight;
+
+      speakText(text);
+    }
+
+    function appendStudentMessageWithCoach(studentMsgObj) {
+      const stream = document.getElementById("conversationStream");
+      const coach = studentMsgObj.coachFeedback || {};
+      const mistakes = coach.grammaticalMistakes || [];
+      const turnScore = coach.turnScore || 8;
+
+      const audioPlayerHTML = studentMsgObj.audioUrl
+        ? `
+          <div class="mt-2.5 p-2.5 rounded-2xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-lasalle-navy flex items-center gap-1.5">
+              <i class="fa-solid fa-headphones text-lasalle-maroon"></i>
+              Listen to My Voice (${studentMsgObj.audioDurationSec || 0}s):
+            </span>
+            <audio controls src="${studentMsgObj.audioUrl}" class="h-8 max-w-full sm:w-64"></audio>
+          </div>
+        `
+        : `
+          <div class="mt-2 text-[11px] text-slate-400 italic">
+            <i class="fa-regular fa-keyboard mr-1"></i> Typed response (no voice recording attached)
+          </div>
+        `;
+
+      const mistakesHTML = mistakes.length > 0
+        ? mistakes.map(m => `
+            <div class="p-2.5 rounded-xl bg-white border border-rose-200/80 space-y-1 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 line-through font-medium">${escapeHTML(m.original)}</span>
+                <i class="fa-solid fa-arrow-right text-slate-400 text-[10px]"></i>
+                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">${escapeHTML(m.correction)}</span>
+              </div>
+              <p class="text-slate-600 leading-snug">${escapeHTML(m.explanation)}</p>
+            </div>
+          `).join("")
+        : `
+          <div class="p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+            <span><strong>Great grammar!</strong> No significant grammatical errors detected in this response.</span>
+          </div>
+        `;
+
+      const card = document.createElement("div");
+      card.className = "bg-slate-50 rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm ml-0 sm:ml-6 space-y-3";
+      card.innerHTML = `
+        <!-- Student Spoken Transcript & Audio Playback -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-lasalle-navy text-white text-xs flex items-center justify-center">
+                <i class="fa-solid fa-user-graduate"></i>
+              </span>
+              <span class="text-xs font-bold text-lasalle-navy">${escapeHTML(state.studentName)}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-lasalle-navy/10 text-lasalle-navy text-[11px] font-bold">
+              Turn Score: ${turnScore}/10
+            </span>
+          </div>
+          <p class="text-sm sm:text-base text-slate-800 leading-relaxed bg-white p-3.5 rounded-2xl border border-slate-200/80">
+            "${escapeHTML(studentMsgObj.text)}"
+          </p>
+          ${audioPlayerHTML}
+        </div>
+
+        <!-- Inline AI Language & Grammar Coach Panel -->
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-amber-50/90 to-rose-50/50 border border-lasalle-gold/50 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-lasalle-maroon flex items-center gap-1.5">
+              <i class="fa-solid fa-wand-magic-sparkles text-lasalle-gold"></i>
+              AI Language &amp; Grammar Coach
+            </span>
+            <span class="text-[11px] font-semibold text-slate-500">
+              ${mistakes.length === 0 ? "0 Grammar Fixes" : `${mistakes.length} Grammar Fix${mistakes.length > 1 ? "es" : ""}`}
+            </span>
+          </div>
+
+          <!-- Grammatical Mistakes Diff List -->
+          <div class="space-y-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Grammatical Accuracy</p>
+            ${mistakesHTML}
+          </div>
+
+          <!-- Speaking & Delivery Tips -->
+          <div class="space-y-1">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Speaking &amp; Fluency Suggestions</p>
+            <p class="text-xs text-slate-700 leading-relaxed bg-white/80 p-2.5 rounded-xl border border-amber-200/60">
+              ${escapeHTML(coach.vocabularyAndFluencySuggestions || "Keep speaking in full, confident sentences.")}
+            </p>
+          </div>
+
+          <!-- Polished Model Phrasing -->
+          <div class="space-y-1">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-lasalle-navy">Polished P.6 Model Phrasing</p>
+            <p class="text-xs sm:text-sm text-lasalle-navy font-medium italic bg-white p-3 rounded-xl border border-lasalle-gold/40 leading-relaxed">
+              "${escapeHTML(coach.upgradedSampleAnswer || studentMsgObj.text)}"
+            </p>
+          </div>
+        </div>
+      `;
+
+      stream.appendChild(card);
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    // =========================================================================
+    // 4. GEMINI API INTEGRATION (PER-ANSWER GRAMMAR COACH + INTERVIEWER)
+    // =========================================================================
+    async function callGeminiWithBackoff(payload, maxRetries = 3) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+      let delay = 1000;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error("Empty model response");
+          return rawText;
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function submitStudentAnswer() {
+      if (state.isProcessingAI) return;
+
+      if (state.isRecording) {
+        stopRecording();
+        // Brief pause so MediaRecorder onstop populates pendingAudioUrl cleanly
+        await new Promise(res => setTimeout(res, 180));
+      }
+
+      const answerBox = document.getElementById("studentAnswerBox");
+      const studentReply = answerBox.value.trim();
+
+      if (!studentReply) {
+        showToast("Please record your voice or type your answer before submitting.", "info");
+        answerBox.focus();
+        return;
+      }
+
+      const attachedAudioUrl = state.pendingAudioUrl;
+      const attachedAudioDuration = state.pendingAudioDuration;
+      const questionAsked = state.currentQuestion;
+      const stageAnswered = state.currentStage;
+
+      // Reset pending recording state
+      state.pendingAudioUrl = null;
+      state.pendingAudioDuration = 0;
+      document.getElementById("pendingAudioBadge").classList.add("hidden");
+      answerBox.value = "";
+
+      // Lock UI while AI evaluates grammar & prepares next question
+      state.isProcessingAI = true;
+      document.getElementById("submitAnswerBtn").disabled = true;
+      document.getElementById("submitAnswerBtn").classList.add("opacity-60");
+      document.getElementById("thinkingIndicator").classList.remove("hidden");
+
+      const nextQuestionNum = state.questionCount + 1;
+
+      // Determine exact next stage & sub-step across the 6-stage curriculum
+      let nextStage = state.currentStage;
+      let nextStage3SubStep = state.stage3SubStep;
+
+      if (state.currentStage === 1) {
+        nextStage = 2; // Why La Salle & Lasallian Spirit
+      } else if (state.currentStage === 2) {
+        nextStage = 3; // Reading Aloud
+        nextStage3SubStep = "read";
+      } else if (state.currentStage === 3 && state.stage3SubStep === "read") {
+        nextStage = 3; // Comprehension question tied to the reading passage
+        nextStage3SubStep = "comprehension";
+      } else if (state.currentStage === 3 && state.stage3SubStep === "comprehension") {
+        nextStage = 4; // Situational & Moral Judgement
+      } else if (state.currentStage === 4) {
+        nextStage = 5; // Current Affairs / STEM & Everyday Thinking
+      } else if (state.currentStage === 5) {
+        nextStage = 6; // Student's Question & Closing
+      } else {
+        // If session continues past Turn 7, generate a fresh bonus follow-up in Stage 6
+        nextStage = 6;
+      }
+
+      const plannedStageObj = state.sessionScript ? state.sessionScript[`stage${nextStage}`] : null;
+      let plannedPromptText = "";
+      let plannedReadingPassage = "";
+
+      if (nextStage === 3 && nextStage3SubStep === "read" && plannedStageObj) {
+        plannedPromptText = plannedStageObj.readPrompt;
+        plannedReadingPassage = plannedStageObj.passage;
+      } else if (nextStage === 3 && nextStage3SubStep === "comprehension" && plannedStageObj) {
+        plannedPromptText = plannedStageObj.followupPrompt;
+        plannedReadingPassage = "";
+      } else if (plannedStageObj) {
+        plannedPromptText = plannedStageObj.prompt;
+        plannedReadingPassage = "";
+      }
+
+      const systemInstruction = `You are Mr. Francis Chan, Senior Admissions Teacher at La Salle College (18 La Salle Road, Kowloon Tsai, Hong Kong; Motto: "Fides et Opera" - Faith and Good Works), conducting a Secondary 1 Discretionary Places interview in English AND acting as an expert EMI Band 1 English Grammar & Speaking Coach for a Primary 6 student (${state.studentName}).
+
+Session Seed: #${state.sessionSeed}
+Target Next Stage: Stage ${nextStage} (${nextStage === 3 ? nextStage3SubStep : "standard"})
+Planned Fresh Question Theme/Angle for Next Turn: "${plannedPromptText}"
+${plannedReadingPassage ? `Reading Aloud Passage to Display on Screen: "${plannedReadingPassage}"` : ""}
+
+Analyze the student's latest answer carefully and return structured JSON:
+1. "interviewerReply": Warm, dignified spoken reply from Mr. Francis Chan that briefly reacts to something specific the student just said (1 natural transitional sentence) and smoothly transitions into the Planned Fresh Question above (you may slightly adapt the wording so it flows naturally from their answer while keeping the fresh question angle intact). Keep total "interviewerReply" concise (under 65 words) for natural spoken TTS.
+2. "nextStage": Integer ${nextStage}.
+3. "readingPassage": String — set to "${plannedReadingPassage}" if Target Next Stage is 3 and sub-step is "read", otherwise "".
+4. "coachFeedback":
+   - "grammaticalMistakes": Array of specific grammar/tense/article/preposition/subject-verb agreement errors in the student's exact words: { "original": "exact erroneous phrase", "correction": "corrected phrase", "explanation": "clear, encouraging kid-friendly grammar rule" }. If their grammar is completely accurate, return an empty array []. (Note: if they were reading the Stage 3 passage aloud, check for misread/skipped words compared to "${state.currentReadingPassage}").
+   - "vocabularyAndFluencySuggestions": Actionable, encouraging coaching tip for a P.6 student aiming for an EMI Band 1 boys' school (e.g., expanding short answers with reasons/examples, upgrading simple words, avoiding filler words).
+   - "upgradedSampleAnswer": A natural, polished, authentic P.6-level version of the student's exact idea so they can compare and learn.
+   - "turnScore": Integer 1-10 rating the quality, clarity, and grammar of this turn.`;
+
+      const transcriptSummary = state.conversationHistory
+        .map(m => `${m.role === "interviewer" ? "Mr. Chan" : "Student"}: ${m.text}`)
+        .join("\n");
+
+      const payload = {
+        contents: [
+          {
+            role: "user",
+            parts: [
+              {
+                text: `Session Seed: #${state.sessionSeed}\nTurn Number: ${nextQuestionNum}\nTarget Next Stage: ${nextStage}\n\nPrior Conversation:\n${transcriptSummary}\n\nQuestion Just Asked: "${questionAsked}"\nStudent's Latest Spoken/Typed Answer: "${studentReply}"\n\nEvaluate the student's latest answer for grammar & fluency and deliver Mr. Chan's next fresh question in JSON.`
+              }
+            ]
+          }
+        ],
+        systemInstruction: {
+          parts: [{ text: systemInstruction }]
+        },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              interviewerReply: { type: "STRING" },
+              nextStage: { type: "INTEGER" },
+              readingPassage: { type: "STRING" },
+              coachFeedback: {
+                type: "OBJECT",
+                properties: {
+                  grammaticalMistakes: {
+                    type: "ARRAY",
+                    items: {
+                      type: "OBJECT",
+                      properties: {
+                        original: { type: "STRING" },
+                        correction: { type: "STRING" },
+                        explanation: { type: "STRING" }
+                      },
+                      required: ["original", "correction", "explanation"]
+                    }
+                  },
+                  vocabularyAndFluencySuggestions: { type: "STRING" },
+                  upgradedSampleAnswer: { type: "STRING" },
+                  turnScore: { type: "INTEGER" }
+                },
+                required: [
+                  "grammaticalMistakes",
+                  "vocabularyAndFluencySuggestions",
+                  "upgradedSampleAnswer",
+                  "turnScore"
+                ]
+              }
+            },
+            required: ["interviewerReply", "nextStage", "readingPassage", "coachFeedback"]
+          }
+        }
+      };
+
+      try {
+        const rawJson = await callGeminiWithBackoff(payload);
+        const parsed = JSON.parse(rawJson);
+
+        const studentMsgObj = {
+          id: "stu_" + Date.now(),
+          role: "student",
+          text: studentReply,
+          stage: stageAnswered,
+          questionAsked: questionAsked,
+          audioUrl: attachedAudioUrl,
+          audioDurationSec: attachedAudioDuration,
+          coachFeedback: parsed.coachFeedback
+        };
+        state.conversationHistory.push(studentMsgObj);
+        appendStudentMessageWithCoach(studentMsgObj);
+        updateStatsBadges();
+
+        state.questionCount = nextQuestionNum;
+        state.stage3SubStep = nextStage3SubStep;
+        const passageToDisplay = nextStage === 3 && nextStage3SubStep === "read"
+          ? (parsed.readingPassage || plannedReadingPassage)
+          : "";
+        appendInterviewerMessage(parsed.interviewerReply || plannedPromptText, nextStage, passageToDisplay);
+      } catch (err) {
+        // Seamless fallback using the pre-generated fresh session script
+        const fallbackCoach = {
+          grammaticalMistakes: [],
+          vocabularyAndFluencySuggestions: "Try adding one concrete example from your primary school experience to make your answer even more persuasive.",
+          upgradedSampleAnswer: studentReply,
+          turnScore: 8
+        };
+        const studentMsgObj = {
+          id: "stu_" + Date.now(),
+          role: "student",
+          text: studentReply,
+          stage: stageAnswered,
+          questionAsked: questionAsked,
+          audioUrl: attachedAudioUrl,
+          audioDurationSec: attachedAudioDuration,
+          coachFeedback: fallbackCoach
+        };
+        state.conversationHistory.push(studentMsgObj);
+        appendStudentMessageWithCoach(studentMsgObj);
+        updateStatsBadges();
+
+        state.questionCount = nextQuestionNum;
+        state.stage3SubStep = nextStage3SubStep;
+        const fallbackTurn = getFallbackQuestion(nextStage, nextStage3SubStep);
+        appendInterviewerMessage(fallbackTurn.question, nextStage, fallbackTurn.passage);
+      } finally {
+        state.isProcessingAI = false;
+        document.getElementById("thinkingIndicator").classList.add("hidden");
+        document.getElementById("submitAnswerBtn").disabled = false;
+        document.getElementById("submitAnswerBtn").classList.remove("opacity-60");
+      }
+    }
+
+    function getFallbackQuestion(stage, subStep = "read") {
+      const planned = state.sessionScript ? state.sessionScript[`stage${stage}`] : null;
+      if (planned) {
+        if (stage === 3) {
+          return subStep === "read"
+            ? { question: planned.readPrompt, passage: planned.passage }
+            : { question: planned.followupPrompt, passage: "" };
+        }
+        return { question: planned.prompt, passage: "" };
+      }
+
+      const fresh = pickFreshVariantFromBank(stage);
+      if (stage === 3) {
+        return subStep === "read"
+          ? { question: fresh.readPrompt, passage: fresh.passage }
+          : { question: fresh.followupPrompt, passage: "" };
+      }
+      return { question: fresh.prompt, passage: "" };
+    }
+
+    // =========================================================================
+    // 5. END SESSION & COMPREHENSIVE GRAMMAR + AUDIO REPORT
+    // =========================================================================
+    function confirmEndEarly() {
+      document.getElementById("confirmModalIcon").className = "fa-solid fa-flag-checkered text-xl";
+      document.getElementById("confirmModalTitle").textContent = "End Mock Interview Early?";
+      document.getElementById("confirmModalBody").textContent =
+        "You still have time remaining on your 10-minute session. Would you like to conclude now and generate your Final Interview Evaluation Report?";
+      const actionBtn = document.getElementById("confirmModalActionBtn");
+      actionBtn.textContent = "Generate Report";
+      actionBtn.onclick = endInterviewSession;
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    function confirmRestartToMain() {
+      document.getElementById("confirmModalIcon").className = "fa-solid fa-house text-xl";
+      document.getElementById("confirmModalTitle").textContent = "Restart & Return to Main Page?";
+      document.getElementById("confirmModalBody").textContent =
+        "Your current session timer and unsaved turns will be reset, and you will return to the setup screen.";
+      const actionBtn = document.getElementById("confirmModalActionBtn");
+      actionBtn.textContent = "Return to Main Page";
+      actionBtn.onclick = returnToMainPage;
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModal").classList.add("hidden");
+    }
+
+    function returnToMainPage() {
+      closeConfirmModal();
+      state.isInterviewActive = false;
+      clearInterval(state.timerInterval);
+
+      if (state.isRecording) {
+        stopRecording();
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      setSpeakingVisuals(false);
+      clearAnswerBox();
+
+      // Revoke recorded audio URLs to free memory
+      state.conversationHistory.forEach(item => {
+        if (item.audioUrl) URL.revokeObjectURL(item.audioUrl);
+      });
+      state.conversationHistory = [];
+      state.secondsRemaining = 600;
+      state.currentStage = 1;
+      state.questionCount = 0;
+
+      // Reset UI back to Main Page
+      document.getElementById("interviewRoom").classList.add("hidden");
+      document.getElementById("reportScreen").classList.add("hidden");
+      document.getElementById("headerSessionControls").classList.add("hidden");
+      document.getElementById("progressBarContainer").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+      updateUsedHistoryUI();
+    }
+
+    async function endInterviewSession() {
+      closeConfirmModal();
+      state.isInterviewActive = false;
+      clearInterval(state.timerInterval);
+
+      if (state.isRecording) {
+        stopRecording();
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      // Switch to Report View
+      document.getElementById("interviewRoom").classList.add("hidden");
+      document.getElementById("headerSessionControls").classList.add("hidden");
+      document.getElementById("progressBarContainer").classList.add("hidden");
+      document.getElementById("reportScreen").classList.remove("hidden");
+      document.getElementById("reportLoadingState").classList.remove("hidden");
+      document.getElementById("reportContent").classList.add("hidden");
+
+      const studentTurns = state.conversationHistory.filter(m => m.role === "student");
+      document.getElementById("reportCandidateMeta").textContent =
+        `Candidate: ${state.studentName} • Responses Completed: ${studentTurns.length} • Voice Recordings: ${studentTurns.filter(t => !!t.audioUrl).length}`;
+
+      // Render Compiled Mistake Log & Turn-by-Turn Recording Archive immediately from session data
+      renderCompiledMistakeLog(studentTurns);
+      renderRecordingsArchive(studentTurns);
+
+      const transcriptText = state.conversationHistory
+        .map(m => `${m.role === "interviewer" ? "Mr. Chan" : "Candidate"}: ${m.text}`)
+        .join("\n");
+
+      const evalPrompt = `Evaluate this Secondary 1 Discretionary Places mock interview for La Salle College (Hong Kong).
+Candidate Name: ${state.studentName}
+Number of Student Responses: ${studentTurns.length}
+
+Full Transcript:
+${transcriptText || "(No responses recorded)"}
+
+Provide a constructive, encouraging, and specific admissions evaluation report in JSON format.`;
+
+      const payload = {
+        contents: [{ role: "user", parts: [{ text: evalPrompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              overallGrade: { type: "STRING", description: "Letter grade such as A, A-, B+, B" },
+              fluencyScore: { type: "STRING", description: "Score out of 10, e.g., 8.5/10" },
+              fluencyNote: { type: "STRING", description: "1 short sentence on English grammar & fluency." },
+              contentScore: { type: "STRING", description: "Score out of 10, e.g., 8.0/10" },
+              contentNote: { type: "STRING", description: "1 short sentence on structure and examples." },
+              confidenceScore: { type: "STRING", description: "Score out of 10, e.g., 8.5/10" },
+              confidenceNote: { type: "STRING", description: "1 short sentence on courtesy and confidence." },
+              lasallianScore: { type: "STRING", description: "Score out of 10, e.g., 8.5/10" },
+              lasallianNote: { type: "STRING", description: "1 short sentence on alignment with Fides et Opera." },
+              overallSummary: { type: "STRING", description: "3-4 encouraging sentences summarizing performance." },
+              strengths: {
+                type: "ARRAY",
+                items: { type: "STRING" },
+                description: "2 to 3 specific strengths demonstrated."
+              },
+              improvements: {
+                type: "ARRAY",
+                items: { type: "STRING" },
+                description: "2 to 3 actionable tips for improvement."
+              }
+            },
+            required: [
+              "overallGrade", "fluencyScore", "fluencyNote",
+              "contentScore", "contentNote", "confidenceScore", "confidenceNote",
+              "lasallianScore", "lasallianNote", "overallSummary", "strengths", "improvements"
+            ]
+          }
+        }
+      };
+
+      try {
+        const rawJson = await callGeminiWithBackoff(payload);
+        const report = JSON.parse(rawJson);
+        renderReportSummary(report);
+      } catch (err) {
+        renderReportSummary(getFallbackReport());
+      }
+    }
+
+    function renderReportSummary(report) {
+      document.getElementById("overallGradeBadge").textContent = report.overallGrade || "B+";
+      document.getElementById("scoreFluency").textContent = report.fluencyScore || "8.0/10";
+      document.getElementById("descFluency").textContent = report.fluencyNote || "";
+      document.getElementById("scoreContent").textContent = report.contentScore || "8.0/10";
+      document.getElementById("descContent").textContent = report.contentNote || "";
+      document.getElementById("scoreConfidence").textContent = report.confidenceScore || "8.5/10";
+      document.getElementById("descConfidence").textContent = report.confidenceNote || "";
+      document.getElementById("scoreLasallian").textContent = report.lasallianScore || "8.5/10";
+      document.getElementById("descLasallian").textContent = report.lasallianNote || "";
+      document.getElementById("reportSummaryText").textContent = report.overallSummary || "";
+
+      const strengthsList = document.getElementById("reportStrengthsList");
+      strengthsList.innerHTML = (report.strengths || []).map(item => `
+        <li class="flex items-start gap-2.5 bg-emerald-50/60 p-3 rounded-xl border border-emerald-100">
+          <i class="fa-solid fa-check text-emerald-600 mt-1 shrink-0"></i>
+          <span>${escapeHTML(item)}</span>
+        </li>
+      `).join("");
+
+      const improvementsList = document.getElementById("reportImprovementsList");
+      improvementsList.innerHTML = (report.improvements || []).map(item => `
+        <li class="flex items-start gap-2.5 bg-amber-50/60 p-3 rounded-xl border border-amber-100">
+          <i class="fa-solid fa-lightbulb text-amber-600 mt-1 shrink-0"></i>
+          <span>${escapeHTML(item)}</span>
+        </li>
+      `).join("");
+
+      document.getElementById("reportLoadingState").classList.add("hidden");
+      document.getElementById("reportContent").classList.remove("hidden");
+    }
+
+    function renderCompiledMistakeLog(studentTurns) {
+      const container = document.getElementById("compiledGrammarLogContainer");
+      const pill = document.getElementById("totalMistakesPill");
+
+      const allMistakes = [];
+      studentTurns.forEach((turn, idx) => {
+        const mistakes = turn.coachFeedback?.grammaticalMistakes || [];
+        mistakes.forEach(m => {
+          allMistakes.push({
+            turnNumber: idx + 1,
+            stage: turn.stage,
+            ...m
+          });
+        });
+      });
+
+      pill.textContent = `${allMistakes.length} Correction${allMistakes.length === 1 ? "" : "s"} Logged`;
+
+      if (allMistakes.length === 0) {
+        container.innerHTML = `
+          <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-sm text-emerald-900 flex items-center gap-3">
+            <i class="fa-solid fa-award text-emerald-600 text-xl"></i>
+            <span><strong>Clean Grammatical Record!</strong> No grammatical errors were flagged across your completed answers.</span>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = allMistakes.map(m => `
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+              <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-lasalle-navy text-white">Turn ${m.turnNumber}</span>
+              <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 line-through">${escapeHTML(m.original)}</span>
+              <i class="fa-solid fa-arrow-right text-slate-400 text-xs"></i>
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">${escapeHTML(m.correction)}</span>
+            </div>
+            <p class="text-xs text-slate-600">${escapeHTML(m.explanation)}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderRecordingsArchive(studentTurns) {
+      const container = document.getElementById("reportRecordingsContainer");
+
+      if (studentTurns.length === 0) {
+        container.innerHTML = `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-600">
+            No spoken responses were recorded during this session. Try starting a new session and clicking <strong>Record Answer</strong>!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = studentTurns.map((turn, idx) => {
+        const coach = turn.coachFeedback || {};
+        const audioBlock = turn.audioUrl
+          ? `
+            <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200">
+              <span class="text-xs font-bold text-lasalle-maroon flex items-center gap-1.5">
+                <i class="fa-solid fa-play-circle"></i> Recorded Speech (${turn.audioDurationSec || 0}s)
+              </span>
+              <audio controls src="${turn.audioUrl}" class="h-8 max-w-full sm:w-72"></audio>
+            </div>
+          `
+          : `<span class="text-[11px] text-slate-400 italic">Typed answer (no audio file)</span>`;
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-lasalle-navy">Turn ${idx + 1} • Stage ${turn.stage}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-lasalle-maroon/10 text-lasalle-maroon text-xs font-bold">
+                Score: ${coach.turnScore || 8}/10
+              </span>
+            </div>
+            <p class="text-xs text-slate-500"><strong>Q:</strong> ${escapeHTML(turn.questionAsked || "")}</p>
+            <p class="text-sm text-slate-800 bg-white p-3 rounded-xl border border-slate-200/80">
+              <strong>Your Answer:</strong> "${escapeHTML(turn.text)}"
+            </p>
+            ${audioBlock}
+            <div class="p-3 rounded-xl bg-lasalle-cream border border-lasalle-gold/40">
+              <span class="block text-[11px] font-bold uppercase tracking-wider text-lasalle-maroon mb-1">Polished Model Phrasing</span>
+              <p class="text-xs sm:text-sm text-lasalle-navy italic">"${escapeHTML(coach.upgradedSampleAnswer || turn.text)}"</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getFallbackReport() {
+      return {
+        overallGrade: "B+",
+        fluencyScore: "8.0/10",
+        fluencyNote: "Polite communication with clear basic sentence structures.",
+        contentScore: "8.0/10",
+        contentNote: "Demonstrates enthusiasm for learning and school activities.",
+        confidenceScore: "8.5/10",
+        confidenceNote: "Positive, respectful demeanor throughout the interview.",
+        lasallianScore: "8.5/10",
+        lasallianNote: "Shows willingness to serve others and work in a team.",
+        overallSummary: "Well done on completing your practice session! You showed genuine enthusiasm and politeness throughout the interview. Review your recorded voice clips and polished model phrasing above to refine your sentence fluency and expand your examples.",
+        strengths: [
+          "Polite greeting and respectful tone suitable for La Salle College.",
+          "Clear willingness to share personal interests and primary school experiences."
+        ],
+        improvements: [
+          "Elaborate with specific examples from primary school (e.g., a team sport or community service activity).",
+          "Connect your personal strengths to La Salle College's motto 'Fides et Opera' (Faith and Good Works)."
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 6. UI HELPERS (CLIPBOARD, RESET, TOASTS)
+    // =========================================================================
+    function copyReportToClipboard() {
+      const summary = document.getElementById("reportSummaryText").textContent;
+      const grade = document.getElementById("overallGradeBadge").textContent;
+      const studentTurns = state.conversationHistory.filter(m => m.role === "student");
+
+      let mistakeLines = "";
+      studentTurns.forEach((t, i) => {
+        (t.coachFeedback?.grammaticalMistakes || []).forEach(m => {
+          mistakeLines += `- [Turn ${i + 1}] "${m.original}" -> "${m.correction}" (${m.explanation})\n`;
+        });
+      });
+
+      const fullCopy = `La Salle College S1 Mock Interview & Grammar Report (${state.studentName})\nOverall Grade: ${grade}\n\nSummary:\n${summary}\n\nGrammar Corrections:\n${mistakeLines || "None - Great grammatical accuracy!"}`;
+
+      const tempInput = document.createElement("textarea");
+      tempInput.value = fullCopy;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempInput);
+
+      showToast("Report & grammar summary copied to clipboard!");
+    }
+
+    function resetSimulator() {
+      returnToMainPage();
+    }
+
+    function showToast(message, type = "info") {
+      const banner = document.getElementById("toastBanner");
+      const msgEl = document.getElementById("toastMessage");
+      const iconEl = document.getElementById("toastIcon");
+
+      msgEl.textContent = message;
+      if (type === "error") {
+        iconEl.className = "fa-solid fa-circle-exclamation text-rose-400";
+      } else {
+        iconEl.className = "fa-solid fa-circle-info text-lasalle-gold";
+      }
+
+      banner.classList.remove("hidden");
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => {
+        hideToast();
+      }, 4500);
+    }
+
+    function hideToast() {
+      document.getElementById("toastBanner").classList.add("hidden");
+    }
+
+    function escapeHTML(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
