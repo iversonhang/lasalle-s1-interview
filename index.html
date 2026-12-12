@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -211,11 +212,33 @@
 
         <!-- Setup Form & Diagnostics -->
         <div class="p-6 sm:p-10 space-y-6">
+          <!-- Mode Switcher Tabs: Student Interview vs. Parent Interview -->
+          <div class="bg-slate-100 p-1.5 rounded-2xl border border-slate-200 grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              id="tabStudentModeBtn"
+              onclick="switchInterviewMode('student')"
+              class="py-3 px-4 rounded-xl bg-lasalle-maroon text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2"
+            >
+              <i class="fa-solid fa-user-graduate text-lasalle-goldLight"></i>
+              <span>Student Interview (P.6 Boy)</span>
+            </button>
+            <button
+              type="button"
+              id="tabParentModeBtn"
+              onclick="switchInterviewMode('parent')"
+              class="py-3 px-4 rounded-xl text-slate-600 hover:text-slate-900 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2"
+            >
+              <i class="fa-solid fa-people-roof text-lasalle-maroon"></i>
+              <span>Parent Interview (Mum / Dad)</span>
+            </button>
+          </div>
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Left Column: Candidate Details -->
             <div class="space-y-4">
               <div>
-                <label for="studentNameInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                <label id="candidateNameLabel" for="studentNameInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
                   Candidate's English Name <span class="text-slate-400 font-normal">(Optional)</span>
                 </label>
                 <div class="relative">
@@ -295,11 +318,11 @@
 
             <!-- Right Column: 6 Interview Stages Overview -->
             <div class="bg-lasalle-cream rounded-2xl p-5 border border-lasalle-gold/30">
-              <h3 class="font-serif font-bold text-base text-lasalle-maroon mb-3 flex items-center gap-2">
+              <h3 id="roadmapHeading" class="font-serif font-bold text-base text-lasalle-maroon mb-3 flex items-center gap-2">
                 <i class="fa-solid fa-list-check text-lasalle-gold"></i>
                 10-Minute Fresh Interview Roadmap (6 Stages)
               </h3>
-              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+              <ul id="roadmapList" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
                 <li class="flex items-start gap-2.5">
                   <span class="w-5 h-5 rounded-full bg-lasalle-maroon text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
                   <span><strong>Warm-up &amp; Self-Introduction:</strong> Fresh angle on strengths, routines, or achievements</span>
@@ -343,7 +366,7 @@
               onclick="startInterview()"
               class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-lasalle-maroon hover:bg-lasalle-maroonLight text-white font-semibold text-base shadow-lg shadow-lasalle-maroon/25 transition transform active:scale-[0.99] flex items-center justify-center gap-3"
             >
-              <span id="startInterviewBtnLabel">Start 10-Minute Fresh Interview</span>
+              <span id="startInterviewBtnLabel">Start 10-Minute Student Interview</span>
               <i class="fa-solid fa-arrow-right"></i>
             </button>
           </div>
@@ -463,7 +486,7 @@
       <div class="bg-white rounded-3xl shadow-xl border border-slate-200/90 p-4 sm:p-5 flex flex-col gap-3.5">
         <!-- Top Row: Recording Status, Live Audio Level Bars & Duration -->
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <label for="studentAnswerBox" class="text-xs sm:text-sm font-bold text-lasalle-navy flex items-center gap-2">
+          <label for="studentAnswerBox" id="answerBoxLabel" class="text-xs sm:text-sm font-bold text-lasalle-navy flex items-center gap-2">
             <i class="fa-solid fa-microphone-lines text-lasalle-maroon"></i>
             <span>Your Spoken Answer (Audio Recorded + Editable Transcript)</span>
           </label>
@@ -729,7 +752,7 @@
     const STORAGE_KEY_USED_QUESTIONS = "lsc_used_questions";
 
     // Interview Stages Metadata (Aligned with the 6-stage curriculum)
-    const INTERVIEW_STAGES = [
+    const STUDENT_STAGES = [
       { id: 1, name: "Stage 1 of 6 • Warm-up & Self-Introduction" },
       { id: 2, name: "Stage 2 of 6 • Why La Salle & Lasallian Spirit" },
       { id: 3, name: "Stage 3 of 6 • Reading Aloud & Comprehension" },
@@ -738,180 +761,19 @@
       { id: 6, name: "Stage 6 of 6 • Student's Question & Closing" }
     ];
 
-    // Comprehensive Multi-Variant Offline Bank (6+ unique variations per stage & 6 distinct Reading Passages)
+    const PARENT_STAGES = [
+      { id: 1, name: "Stage 1 of 6 • Son's Character, Strengths & Growth" },
+      { id: 2, name: "Stage 2 of 6 • School Choice & Lasallian Values" },
+      { id: 3, name: "Stage 3 of 6 • Parenting Style & Study Habits" },
+      { id: 4, name: "Stage 4 of 6 • Parenting Scenarios & Resilience" },
+      { id: 5, name: "Stage 5 of 6 • Home-School Partnership & Service" },
+      { id: 6, name: "Stage 6 of 6 • Parents' Questions & Closing" }
+    ];
+
+    // Comprehensive Multi-Variant Offline Bank for Student Mode
     const QUESTION_BANK = {
       1: [
-        {
-          id: "s1_strengths_hobbies",
-          angle: "Personal Strengths & Hobbies",
-          prompt: "Good morning! Welcome to La Salle College. To begin, could you introduce yourself and share two personal strengths along with a hobby you genuinely enjoy?"
-        },
-        {
-          id: "s1_family_weekends",
-          angle: "Family & Weekend Routines",
-          prompt: "Good morning and welcome to La Salle College! Please tell me a little about yourself, your family, and how you usually spend a typical Sunday together."
-        },
-        {
-          id: "s1_proudest_achievement",
-          angle: "Proudest P.5/P.6 Achievement",
-          prompt: "Good morning! We are glad to meet you today. After introducing yourself briefly, tell me about your proudest achievement in Primary 5 or Primary 6 and what it taught you."
-        },
-        {
-          id: "s1_favorite_book_curiosity",
-          angle: "Favorite Book & Intellectual Curiosity",
-          prompt: "Welcome to La Salle College! Could you introduce yourself and tell me about a favorite book or subject that sparks your curiosity outside the classroom?"
-        },
-        {
-          id: "s1_three_words_personality",
-          angle: "Three Words Describing Yourself",
-          prompt: "Good morning! Please introduce yourself, and choose three adjectives your primary school teachers or classmates would use to describe you—and why."
-        },
-        {
-          id: "s1_leadership_service_role",
-          angle: "School Role & Responsibility",
-          prompt: "Good morning and welcome! Tell me about yourself and any class duty, prefect role, or team responsibility you have taken on in primary school."
-        }
-      ],
-      2: [
-        {
-          id: "s2_fides_et_opera",
-          angle: "School Motto: Fides et Opera",
-          prompt: "La Salle College's motto is 'Fides et Opera', meaning Faith and Good Works. What does 'Good Works' mean to a twelve-year-old student, and how have you practiced it?"
-        },
-        {
-          id: "s2_holistic_balance",
-          angle: "Holistic Balance of Academics, Sports & Music",
-          prompt: "La Salle College is well known for balancing strong academics with sports, music, and debate. Which school team, orchestra, or club at 18 La Salle Road would you hope to join, and how could you contribute?"
-        },
-        {
-          id: "s2_lasallian_brotherhood",
-          angle: "Lasallian Brotherhood & Spirit",
-          prompt: "Students and alumni often talk about the 'Lasallian Spirit' and brotherhood. Why do you think supportive friendships among schoolmates matter so much in secondary school?"
-        },
-        {
-          id: "s2_why_lasalle_campus",
-          angle: "Why La Salle College Specifically",
-          prompt: "Hong Kong has many secondary schools. What specifically inspired you and your parents to apply to La Salle College for Secondary 1?"
-        },
-        {
-          id: "s2_serving_underprivileged",
-          angle: "Serving the Community",
-          prompt: "Founded by the De La Salle Brothers in 1932, our school emphasizes caring for the less fortunate. If you joined our Community Youth Club, what service project would you suggest?"
-        },
-        {
-          id: "s2_adapting_emi_environment",
-          angle: "Transitioning to an EMI Boys' School",
-          prompt: "Moving from primary school to an English-medium secondary school brings new subjects and higher expectations. How have you prepared yourself for this exciting step?"
-        }
-      ],
-      3: [
-        {
-          id: "s3_harbor_conservation",
-          angle: "Hong Kong Harbor & Green Technology",
-          passage: "Victoria Harbour has always been the beating heart of Hong Kong. Today, young engineers and environmental groups are testing solar-powered harbor cleaners and coral restoration frames beneath the piers. Even primary students can help protect marine life by refusing single-use plastics and keeping our country parks clean.",
-          readPrompt: "Now I would like to hear your English reading fluency. Please read the passage on your screen about Victoria Harbour aloud clearly and at a natural pace.",
-          followupPrompt: "Thank you for reading clearly. Based on that passage, what is one practical habit students in Hong Kong can adopt to protect our harbor and marine environment?"
-        },
-        {
-          id: "s3_youth_sports_teamwork",
-          angle: "Teamwork & Resilience in Youth Sports",
-          passage: "True sportsmanship is tested most when a team is trailing in the final minutes of a match. Instead of blaming teammates for a missed pass, an encouraging captain claps, resets the defense, and lifts everyone's spirit. Winning brings joy, yet learning from defeat builds lasting character.",
-          readPrompt: "Let us move to the Reading Aloud section. Please read the passage shown on your screen expressively and clearly.",
-          followupPrompt: "Well read! Thinking about that passage, why do you think learning from a defeat can sometimes be even more valuable than an easy victory?"
-        },
-        {
-          id: "s3_lasallian_heritage",
-          angle: "Lasallian Heritage & Serving Others",
-          passage: "Over three hundred years ago, Saint John Baptist de La Salle dedicated his life to making quality education accessible to young people from every background. He believed teachers should guide students like older brothers, combining kindness with firm discipline so every learner can discover their talents.",
-          readPrompt: "Please read the short historical passage now displayed on your screen aloud at a steady, confident pace.",
-          followupPrompt: "Thank you. In the passage, Saint John Baptist de La Salle said teachers should guide students like older brothers. How can older students also act as good mentors to younger schoolmates?"
-        },
-        {
-          id: "s3_space_science_discovery",
-          angle: "Space Exploration & Scientific Curiosity",
-          passage: "Every satellite orbiting Earth began with a curious student asking a bold question. From tracking typhoons across the South China Sea to studying distant exoplanets, space science relies on teamwork between programmers, physicists, and biologists who never give up when an experiment fails.",
-          readPrompt: "Next is our Reading Aloud exercise. Please read the science passage on your screen aloud clearly.",
-          followupPrompt: "Nice reading! According to the passage, why is not giving up after a failed experiment so important for scientists and students alike?"
-        },
-        {
-          id: "s3_community_kindness",
-          angle: "Intergenerational Kindness in Hong Kong",
-          passage: "In a fast-paced city like Hong Kong, elderly neighbors living in older estates sometimes feel lonely. When student volunteers visit them to teach smartphone basics or simply share tea and stories, both generations benefit. Small acts of patience bridge decades and strengthen our neighborhood.",
-          readPrompt: "Please read the passage about community service shown on your screen aloud with clear pronunciation.",
-          followupPrompt: "Thank you for reading that thoughtfully. If you were teaching an elderly neighbor how to use a smartphone, what skill would you show them first and why?"
-        },
-        {
-          id: "s3_ai_and_learning",
-          angle: "Artificial Intelligence & Responsible Learning",
-          passage: "Artificial intelligence can translate languages in seconds and suggest ideas for science projects, yet it cannot replace human curiosity or honesty. A wise student uses technology as a study tool to check understanding, rather than letting a computer do all the thinking.",
-          readPrompt: "Let's practice reading aloud. Please read the passage on your screen about technology and learning clearly.",
-          followupPrompt: "Well done. Following on from that passage, how can a Primary 6 or Secondary 1 student use AI tools responsibly without losing their own critical thinking?"
-        }
-      ],
-      4: [
-        {
-          id: "s4_group_project_freerider",
-          angle: "Group Project Free-Rider Dilemma",
-          prompt: "Imagine you are leading a four-person General Studies project, and one teammate hasn't done their slides the night before the presentation. How would you handle the situation fairly?"
-        },
-        {
-          id: "s4_lost_octopus_wallet",
-          angle: "Finding a Lost Wallet & Octopus Card",
-          prompt: "Suppose you find a wallet containing two hundred dollars and a student Octopus card on the MTR platform while rushing to school. What steps would you take?"
-        },
-        {
-          id: "s4_referee_missed_foul",
-          angle: "Referee Misses a Foul in a Match",
-          prompt: "During a close inter-school basketball or football match, the referee misses a foul that gives your team an unfair advantage. What would you do in that moment?"
-        },
-        {
-          id: "s4_copy_homework_request",
-          angle: "Classmate Asks to Copy Homework",
-          prompt: "Ten minutes before morning assembly, your close friend admits they forgot to finish their English worksheet and asks to copy yours. How would you respond?"
-        },
-        {
-          id: "s4_new_classmate_excluded",
-          angle: "Standing Up for a New Classmate",
-          prompt: "At lunch in Secondary 1, you notice a newly transferred classmate sitting alone while a few boys tease his accent. What would you do?"
-        },
-        {
-          id: "s4_accidental_damage_lab",
-          angle: "Accidental Damage in the Science Lab",
-          prompt: "While tidying up after a science experiment, you accidentally knock over and crack a glass beaker when the teacher is across the room. How would you handle it?"
-        }
-      ],
-      5: [
-        {
-          id: "s5_smartphone_gaming_balance",
-          angle: "Balancing Smartphone & Gaming Time",
-          prompt: "Many teenagers find it challenging to balance homework, sports, and mobile gaming. What personal rules or habits help you manage your screen time wisely?"
-        },
-        {
-          id: "s5_green_energy_recycling_hk",
-          angle: "Green Energy & Waste Reduction in HK",
-          prompt: "Hong Kong is working hard to reduce plastic waste and expand recycling facilities. If you could introduce one eco-friendly initiative at your school, what would it be?"
-        },
-        {
-          id: "s5_ai_safe_learning",
-          angle: "Using AI Safely & Creatively",
-          prompt: "Smart technology and AI are changing how people work and study. What is one exciting way AI could help secondary students learn, and one risk we should watch out for?"
-        },
-        {
-          id: "s5_hosting_overseas_student",
-          angle: "Hosting an Exchange Student in Hong Kong",
-          prompt: "Imagine La Salle College welcomes an exchange student from Australia for one week, and you are his student buddy. Which place in Hong Kong would you take him to first and why?"
-        },
-        {
-          id: "s5_healthy_lifestyle_teens",
-          angle: "Mental & Physical Wellness for Students",
-          prompt: "Secondary school life can be busy with exams and activities. Apart from studying, what do you do to keep both your body and mind healthy?"
-        },
-        {
-          id: "s5_stem_invention_everyday",
-          angle: "STEM Innovation for Everyday Life",
-          prompt: "If you could invent a simple gadget or mobile app to help Hong Kong residents in daily life—such as commuters or elderly citizens—what would it do?"
-        }
-      ],
+// ... existing code ... -->
       6: [
         {
           id: "s6_question_for_panel",
@@ -946,126 +808,261 @@
       ]
     };
 
-    // Global Application State
-    const state = {
-      studentName: "",
-      sessionSeed: "",
-      sessionScript: null, // Holds the 6-stage fresh question plan for the current session
-      isInterviewActive: false,
-      secondsRemaining: 600, // 10 minutes = 600 seconds
-      timerInterval: null,
-      currentStage: 1,
-      questionCount: 0,
-      stage3SubStep: "read", // "read" -> "comprehension"
-      isMuted: false,
-      selectedVoiceURI: "",
-      lastSpokenText: "",
-      currentQuestion: "",
-      currentReadingPassage: "",
-      // Each item: { id, role: 'interviewer'|'student', text, stage, questionAsked, audioUrl, audioDurationSec, coachFeedback }
-      conversationHistory: [],
-      isRecording: false,
-      recognition: null,
-      mediaRecorder: null,
-      audioChunks: [],
-      pendingAudioUrl: null,
-      pendingAudioDuration: 0,
-      recordStartTime: 0,
-      recordTimerInterval: null,
-      audioContext: null,
-      analyserNode: null,
-      micStream: null,
-      visualizerRafId: null,
-      isProcessingAI: false
+    // Comprehensive Multi-Variant Offline Bank for Parent Interview Mode
+    const PARENT_QUESTION_BANK = {
+      1: [
+        {
+          id: "p1_son_personality_strengths",
+          angle: "Son's Core Character & Strengths",
+          prompt: "Good morning and welcome to La Salle College. To begin, could you tell us about your son's personality, his strongest character traits, and one area where he is still growing?"
+        },
+        {
+          id: "p1_proud_parenting_moment",
+          angle: "Proudest Moment Watching Your Son Grow",
+          prompt: "Welcome! Every boy matures at his own pace in primary school. Could you share a moment over the past two years that made you particularly proud of your son's character?"
+        },
+        {
+          id: "p1_son_interests_curiosity",
+          angle: "Son's Passions & Independent Interests",
+          prompt: "Good morning! Outside of regular schoolwork, what activities or passions truly light your son up, and how have you nurtured those interests at home?"
+        },
+        {
+          id: "p1_adapting_boys_school",
+          angle: "Readiness for an All-Boys EMI Environment",
+          prompt: "Welcome to La Salle College. Transitioning to a large all-boys English-medium secondary school is a big milestone. How do you think your son will adapt to this environment?"
+        }
+      ],
+      2: [
+        {
+          id: "p2_why_lasalle_family_fit",
+          angle: "Why La Salle College Fits Your Family",
+          prompt: "Hong Kong offers many fine secondary schools. Why do you feel La Salle College is the right educational environment for your son's next six years?"
+        },
+        {
+          id: "p2_fides_et_opera_at_home",
+          angle: "Living Out 'Fides et Opera' at Home",
+          prompt: "Our school motto is 'Fides et Opera'—Faith and Good Works. How do your family values align with serving others and building strong moral character?"
+        },
+        {
+          id: "p2_holistic_vs_grades",
+          angle: "Holistic Education vs. Pure Academic Results",
+          prompt: "La Salle College places great emphasis on sports, music, debate, and service alongside academics. How do you view the balance between examination results and all-round development?"
+        },
+        {
+          id: "p2_lasallian_brotherhood_parent",
+          angle: "Value of Lasallian Brotherhood",
+          prompt: "Alumni often speak of the lifelong brotherhood built at 18 La Salle Road. What qualities in a peer group do you hope your son experiences in secondary school?"
+        }
+      ],
+      3: [
+        {
+          id: "p3_parenting_style_communication",
+          angle: "Parenting Style & Open Communication",
+          prompt: "How would you describe your parenting style, and how do you keep communication open with your son as he enters his teenage years?"
+        },
+        {
+          id: "p3_managing_academic_pressure",
+          angle: "Handling Academic Stress & Expectations",
+          prompt: "Secondary 1 brings new subjects and higher academic expectations. How do you help your son handle exam stress or disappointing test results constructively?"
+        },
+        {
+          id: "p3_screen_time_discipline",
+          angle: "Screen Time & Self-Discipline at Home",
+          prompt: "Smartphones and online gaming are common distractions for teenagers today. How does your family establish healthy routines and self-discipline around screen time?"
+        },
+        {
+          id: "p3_fostering_independence",
+          angle: "Building Independence & Responsibility",
+          prompt: "In secondary school, students are expected to manage their own homework, CCA schedules, and responsibilities. How have you encouraged independence at home?"
+        }
+      ],
+      4: [
+        {
+          id: "p4_scenario_son_dropped_grades",
+          angle: "Scenario: Sudden Drop in S1 Grades",
+          prompt: "Suppose in his first term of Secondary 1, your son's English or Mathematics grades drop noticeably because he spends heavy time on a school sports team. How would you respond?"
+        },
+        {
+          id: "p4_scenario_conflict_with_peer",
+          angle: "Scenario: Peer Conflict or Teasing",
+          prompt: "Imagine your son comes home upset after a disagreement with a classmate or teammate. How would you guide him to resolve the conflict maturely?"
+        },
+        {
+          id: "p4_scenario_son_wants_quit_eca",
+          angle: "Scenario: Wanting to Quit an Activity Mid-Year",
+          prompt: "If your son joins the school orchestra or a sports squad in September and wants to quit in November because training feels tough, what advice would you give him?"
+        },
+        {
+          id: "p4_scenario_teacher_feedback",
+          angle: "Scenario: Receiving Constructive Teacher Feedback",
+          prompt: "Suppose a form teacher calls to share that your son has been distracted in class or missed two homework deadlines. How would you partner with the school to address it?"
+        }
+      ],
+      5: [
+        {
+          id: "p5_home_school_cooperation",
+          angle: "Role of Parents in Home-School Partnership",
+          prompt: "We believe strong education relies on trust between parents and teachers. In your view, what makes a healthy and constructive home-school partnership?"
+        },
+        {
+          id: "p5_pta_and_community_involvement",
+          angle: "Contributing to the School Community",
+          prompt: "Our Parent-Teacher Association and parent volunteers actively support school events and charity drives. How would you hope to stay involved in your son's school life?"
+        },
+        {
+          id: "p5_teaching_empathy_service",
+          angle: "Encouraging Empathy & Community Service",
+          prompt: "La Salle encourages boys to care for underprivileged groups in Hong Kong. What experiences or conversations have helped your son develop empathy for others?"
+        },
+        {
+          id: "p5_handling_failure_resilience",
+          angle: "Teaching Resilience & Humility",
+          prompt: "Whether in competitions or admissions, young people inevitably face setbacks. How do you model resilience and humility for your son when things do not go as planned?"
+        }
+      ],
+      6: [
+        {
+          id: "p6_parent_question_for_school",
+          angle: "Parents' Question for the Admissions Panel",
+          prompt: "Thank you for sharing your insights so openly with us today. Before we conclude, do you have any questions you would like to ask us about La Salle College?"
+        },
+        {
+          id: "p6_hopes_for_six_years",
+          angle: "Hopes for Your Son After Six Years",
+          prompt: "As we wrap up our conversation, when your son graduates from Secondary 6 at La Salle College, what kind of young man do you most hope he has become?"
+        },
+        {
+          id: "p6_final_reflection_family",
+          angle: "Final Message to the Panel",
+          prompt: "We appreciate your time today. Is there anything else about your son or your family's educational philosophy that you would like our admissions team to keep in mind?"
+        }
+      ]
     };
 
-    // =========================================================================
-    // 1. INITIALIZATION, QUESTION HISTORY TRACKING & TTS
-    // =========================================================================
-    window.addEventListener("DOMContentLoaded", () => {
-      populateVoices();
-      if (typeof speechSynthesis !== "undefined" && speechSynthesis.onvoiceschanged !== undefined) {
-        speechSynthesis.onvoiceschanged = populateVoices;
+    // Global Application State
+    const state = {
+      interviewMode: "student", // "student" | "parent"
+      studentName: "",
+      sessionSeed: "",
+    function getActiveStagesList() {
+      return state.interviewMode === "parent" ? PARENT_STAGES : STUDENT_STAGES;
+    }
+
+    function getActiveQuestionBank() {
+      return state.interviewMode === "parent" ? PARENT_QUESTION_BANK : QUESTION_BANK;
+    }
+
+    function switchInterviewMode(mode) {
+      state.interviewMode = mode === "parent" ? "parent" : "student";
+      const studentBtn = document.getElementById("tabStudentModeBtn");
+      const parentBtn = document.getElementById("tabParentModeBtn");
+      const nameLabel = document.getElementById("candidateNameLabel");
+      const nameInput = document.getElementById("studentNameInput");
+      const roadmapHeading = document.getElementById("roadmapHeading");
+      const roadmapList = document.getElementById("roadmapList");
+      const startBtnLabel = document.getElementById("startInterviewBtnLabel");
+      const answerBoxLabel = document.getElementById("answerBoxLabel");
+
+      if (state.interviewMode === "parent") {
+        studentBtn.className = "py-3 px-4 rounded-xl text-slate-600 hover:text-slate-900 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2";
+        parentBtn.className = "py-3 px-4 rounded-xl bg-lasalle-navy text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2";
+
+        if (nameLabel) {
+          nameLabel.innerHTML = 'Parent\'s Name / Title <span class="text-slate-400 font-normal">(Optional)</span>';
+        }
+        if (nameInput) {
+          nameInput.placeholder = "e.g., Mrs. Emily Chan / Mr. David Wong";
+        }
+        if (roadmapHeading) {
+          roadmapHeading.innerHTML = '<i class="fa-solid fa-list-check text-lasalle-gold"></i> 10-Minute Parent Interview Roadmap (6 Stages)';
+        }
+        if (roadmapList) {
+          roadmapList.innerHTML = `
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-lasalle-navy text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span><strong>Son's Character &amp; Strengths:</strong> Personality traits, passions &amp; readiness for an all-boys school</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-lasalle-navy text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span><strong>School Choice &amp; Lasallian Values:</strong> Why La Salle College &amp; alignment with <em>Fides et Opera</em></span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-lasalle-navy text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span><strong>Parenting Style &amp; Study Habits:</strong> Communication, exam stress &amp; healthy screen-time routines</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-lasalle-navy text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+              <span><strong>Parenting Scenarios &amp; Resilience:</strong> Handling grade dips, peer conflicts &amp; perseverance</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-lasalle-navy text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>
+              <span><strong>Home-School Partnership &amp; Service:</strong> Supporting teachers, PTA &amp; empathy for the community</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-lasalle-navy text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">6</span>
+              <span><strong>Parents' Questions &amp; Closing:</strong> Thoughtful questions for the admissions panel</span>
+            </li>
+          `;
+        }
+        if (startBtnLabel) {
+          startBtnLabel.textContent = "Start 10-Minute Parent Interview";
+        }
+        if (answerBoxLabel) {
+          answerBoxLabel.innerHTML = '<i class="fa-solid fa-microphone-lines text-lasalle-maroon"></i><span>Parent\'s Spoken Answer (Audio Recorded + Editable Transcript)</span>';
+        }
+      } else {
+        studentBtn.className = "py-3 px-4 rounded-xl bg-lasalle-maroon text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2";
+        parentBtn.className = "py-3 px-4 rounded-xl text-slate-600 hover:text-slate-900 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2";
+
+        if (nameLabel) {
+          nameLabel.innerHTML = 'Candidate\'s English Name <span class="text-slate-400 font-normal">(Optional)</span>';
+        }
+        if (nameInput) {
+          nameInput.placeholder = "e.g., Anson Chan";
+        }
+        if (roadmapHeading) {
+          roadmapHeading.innerHTML = '<i class="fa-solid fa-list-check text-lasalle-gold"></i> 10-Minute Fresh Interview Roadmap (6 Stages)';
+        }
+        if (roadmapList) {
+          roadmapList.innerHTML = `
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-lasalle-maroon text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span><strong>Warm-up &amp; Self-Introduction:</strong> Fresh angle on strengths, routines, or achievements</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-lasalle-maroon text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span><strong>Why La Salle &amp; Lasallian Spirit:</strong> <em>Fides et Opera</em>, brotherhood, sports &amp; music</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-lasalle-maroon text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span><strong>Reading Aloud &amp; Comprehension:</strong> Brand-new 60–85 word passage + reflection question</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-lasalle-maroon text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+              <span><strong>Situational &amp; Moral Judgement:</strong> Realistic P.6 teamwork, honesty &amp; fair play dilemmas</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-lasalle-maroon text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>
+              <span><strong>Current Affairs / STEM &amp; Thinking:</strong> Hong Kong sustainability, AI, lifestyle &amp; curiosity</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-lasalle-maroon text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">6</span>
+              <span><strong>Student's Question &amp; Closing:</strong> Thoughtful question for the admissions panel</span>
+            </li>
+          `;
+        }
+        if (startBtnLabel) {
+          startBtnLabel.textContent = "Start 10-Minute Student Interview";
+        }
+        if (answerBoxLabel) {
+          answerBoxLabel.innerHTML = '<i class="fa-solid fa-microphone-lines text-lasalle-maroon"></i><span>Your Spoken Answer (Audio Recorded + Editable Transcript)</span>';
+        }
       }
-      setupSpeechRecognition();
-      updateUsedHistoryUI();
-    });
-
-    function populateVoices() {
-      if (!("speechSynthesis" in window)) return;
-      const voices = window.speechSynthesis.getVoices();
-      if (!voices.length) return;
-
-      const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
-      const listToUse = enVoices.length ? enVoices : voices;
-
-      const preferred = listToUse.find(v => /uk|british|daniel|arthur|oliver|george|google uk english male/i.test(v.name))
-        || listToUse.find(v => /google|natural|enhanced|premium/i.test(v.name))
-        || listToUse[0];
-
-      if (!state.selectedVoiceURI && preferred) {
-        state.selectedVoiceURI = preferred.voiceURI;
-      }
-
-      const optionsHTML = listToUse.map(v =>
-        `<option value="${escapeHTML(v.voiceURI)}" ${v.voiceURI === state.selectedVoiceURI ? "selected" : ""}>${escapeHTML(v.name)} (${escapeHTML(v.lang)})</option>`
-      ).join("");
-
-      const v1 = document.getElementById("voiceSelect");
-      const v2 = document.getElementById("headerVoiceSelect");
-      if (v1) v1.innerHTML = optionsHTML;
-      if (v2) v2.innerHTML = optionsHTML;
-    }
-
-    function getUsedQuestionHistory() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_USED_QUESTIONS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function recordUsedQuestionIds(ids) {
-      try {
-        const existing = getUsedQuestionHistory();
-        const combined = Array.from(new Set([...existing, ...ids.filter(Boolean)]));
-        // Keep last 60 entries so the cycle refreshes cleanly after full coverage
-        const trimmed = combined.slice(-60);
-        localStorage.setItem(STORAGE_KEY_USED_QUESTIONS, JSON.stringify(trimmed));
-        updateUsedHistoryUI();
-      } catch (e) {}
-    }
-
-    function resetQuestionHistory() {
-      try {
-        localStorage.removeItem(STORAGE_KEY_USED_QUESTIONS);
-      } catch (e) {}
-      updateUsedHistoryUI();
-      showToast("Question history cleared! All question banks are reset.");
-    }
-
-    function updateUsedHistoryUI() {
-      const el = document.getElementById("usedHistorySummary");
-      if (!el) return;
-      const count = getUsedQuestionHistory().length;
-      el.textContent = count === 0
-        ? "0 past questions tracked (100% fresh pool ready)"
-        : `${count} past question${count === 1 ? "" : "s"} tracked & excluded from next session`;
-    }
-
-    function generateSessionSeed() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "";
-      for (let i = 0; i < 4; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      return code;
     }
 
     function pickFreshVariantFromBank(stageNum, extraExcludeIds = []) {
-      const pool = QUESTION_BANK[stageNum] || [];
+      const bank = getActiveQuestionBank();
+      const pool = bank[stageNum] || [];
       if (pool.length === 0) return null;
 
       const usedIds = new Set([...getUsedQuestionHistory(), ...extraExcludeIds]);
@@ -1082,7 +1079,7 @@
     }
 
     // Build a complete 6-stage session script using Gemini (with non-repeating seeds) + fallback bank
-    async function generateFreshSessionScript(studentName) {
+    async function generateFreshSessionScript(participantName) {
       const usedHistory = getUsedQuestionHistory();
       const fallbackPlan = {
         stage1: pickFreshVariantFromBank(1),
@@ -1093,17 +1090,40 @@
         stage6: pickFreshVariantFromBank(6)
       };
 
-      const seedThemes = [
-        "Focus on intellectual curiosity, sportsmanship, and community service in Kowloon",
-        "Focus on resilience, music/arts teamwork, and environmental stewardship in Hong Kong",
-        "Focus on honesty, peer mentorship, and STEM problem-solving",
-        "Focus on Lasallian brotherhood, healthy digital habits, and cultural openness"
-      ];
+      const isParent = state.interviewMode === "parent";
+
+      const seedThemes = isParent
+        ? [
+            "Focus on whole-person education, home-school trust, and nurturing resilience",
+            "Focus on balancing academic expectations with sports/music and character formation",
+            "Focus on family values, empathy, and guiding a boy through early adolescence",
+            "Focus on alignment with Lasallian heritage (Fides et Opera) and healthy screen habits"
+          ]
+        : [
+            "Focus on intellectual curiosity, sportsmanship, and community service in Kowloon",
+            "Focus on resilience, music/arts teamwork, and environmental stewardship in Hong Kong",
+            "Focus on honesty, peer mentorship, and STEM problem-solving",
+            "Focus on Lasallian brotherhood, healthy digital habits, and cultural openness"
+          ];
       const randomTheme = seedThemes[Math.floor(Math.random() * seedThemes.length)];
 
-      const prompt = `Generate a brand-new, non-repeating 6-stage Secondary 1 Discretionary Places admissions interview script for La Salle College (Hong Kong, Motto: "Fides et Opera").
+      const prompt = isParent
+        ? `Generate a brand-new, non-repeating 6-stage Secondary 1 Discretionary Places PARENT admissions interview script for La Salle College (Hong Kong, Motto: "Fides et Opera").
 Session Seed: #${state.sessionSeed}
-Candidate Name: ${studentName}
+Parent Name: ${participantName}
+Thematic Angle: ${randomTheme}
+Previously Used Question Angles/IDs to AVOID repeating: ${usedHistory.slice(-18).join(", ") || "None"}
+
+Requirements for each stage (warm, respectful, insightful admissions dialogue directed at a Primary 6 boy's parent):
+- stage1: Warm welcome + question about their son's personality, strengths, or readiness for an all-boys EMI secondary school.
+- stage2: Why La Salle College fits their family and alignment with 'Fides et Opera' / holistic education.
+- stage3: Parenting style, open communication, managing exam stress, or screen-time routines at home. (Set passage="", readPrompt=prompt, followupPrompt=prompt).
+- stage4: Realistic parenting scenario (e.g., sudden drop in S1 grades due to ECA, peer conflict, wanting to quit a team mid-year, or teacher feedback).
+- stage5: Home-school partnership, PTA involvement, or cultivating empathy and community service in their son.
+- stage6: Thoughtful closing question inviting the parent to ask a question or share final hopes for their son's 6 years at La Salle College.`
+        : `Generate a brand-new, non-repeating 6-stage Secondary 1 Discretionary Places STUDENT admissions interview script for La Salle College (Hong Kong, Motto: "Fides et Opera").
+Session Seed: #${state.sessionSeed}
+Candidate Name: ${participantName}
 Thematic Angle: ${randomTheme}
 Previously Used Question Angles/IDs to AVOID repeating: ${usedHistory.slice(-18).join(", ") || "None"}
 
@@ -1595,7 +1615,7 @@ Requirements for each stage (keep spoken prompts natural, warm, concise, and sui
       if (startBtnLabel) startBtnLabel.textContent = "Crafting Fresh Questions...";
 
       const nameInput = document.getElementById("studentNameInput").value.trim();
-      state.studentName = nameInput || "Candidate";
+      state.studentName = nameInput || (state.interviewMode === "parent" ? "Parent" : "Candidate");
       state.sessionSeed = generateSessionSeed();
       state.isInterviewActive = true;
       state.secondsRemaining = 600; // 10:00
@@ -1615,12 +1635,17 @@ Requirements for each stage (keep spoken prompts natural, warm, concise, and sui
       state.sessionScript = await generateFreshSessionScript(state.studentName);
 
       if (startBtn) startBtn.disabled = false;
-      if (startBtnLabel) startBtnLabel.textContent = "Start 10-Minute Fresh Interview";
+      if (startBtnLabel) {
+        startBtnLabel.textContent = state.interviewMode === "parent"
+          ? "Start 10-Minute Parent Interview"
+          : "Start 10-Minute Student Interview";
+      }
 
       // Update Session Set Badge
       const seedBadge = document.getElementById("sessionSeedBadge");
       if (seedBadge) {
-        seedBadge.textContent = `Session Set #${state.sessionSeed} • Fresh Question Bank`;
+        const modeTag = state.interviewMode === "parent" ? "Parent Mode" : "Student Mode";
+        seedBadge.textContent = `${modeTag} • Set #${state.sessionSeed}`;
       }
 
       // Switch Views
@@ -1663,7 +1688,7 @@ Requirements for each stage (keep spoken prompts natural, warm, concise, and sui
       }
       recordUsedQuestionIds([freshItem.id]);
 
-      if (stage === 3) {
+      if (stage === 3 && state.interviewMode === "student") {
         state.stage3SubStep = "read";
         appendInterviewerMessage(freshItem.readPrompt, 3, freshItem.passage);
       } else {
@@ -1708,7 +1733,8 @@ Requirements for each stage (keep spoken prompts natural, warm, concise, and sui
     }
 
     function updateStageUI() {
-      const stageObj = INTERVIEW_STAGES.find(s => s.id === state.currentStage) || INTERVIEW_STAGES[0];
+      const stagesList = getActiveStagesList();
+      const stageObj = stagesList.find(s => s.id === state.currentStage) || stagesList[0];
       document.getElementById("stageBadge").textContent = stageObj.name;
       document.getElementById("questionCounter").textContent = `Turn ${state.questionCount}`;
 
@@ -1870,7 +1896,7 @@ Requirements for each stage (keep spoken prompts natural, warm, concise, and sui
 
           <!-- Polished Model Phrasing -->
           <div class="space-y-1">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-lasalle-navy">Polished P.6 Model Phrasing</p>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-lasalle-navy">${state.interviewMode === "parent" ? "Polished Parent Model Phrasing" : "Polished P.6 Model Phrasing"}</p>
             <p class="text-xs sm:text-sm text-lasalle-navy font-medium italic bg-white p-3 rounded-xl border border-lasalle-gold/40 leading-relaxed">
               "${escapeHTML(coach.upgradedSampleAnswer || studentMsgObj.text)}"
             </p>
@@ -1953,23 +1979,23 @@ Requirements for each stage (keep spoken prompts natural, warm, concise, and sui
       // Determine exact next stage & sub-step across the 6-stage curriculum
       let nextStage = state.currentStage;
       let nextStage3SubStep = state.stage3SubStep;
+      const isParent = state.interviewMode === "parent";
 
       if (state.currentStage === 1) {
-        nextStage = 2; // Why La Salle & Lasallian Spirit
+        nextStage = 2;
       } else if (state.currentStage === 2) {
-        nextStage = 3; // Reading Aloud
+        nextStage = 3;
         nextStage3SubStep = "read";
-      } else if (state.currentStage === 3 && state.stage3SubStep === "read") {
-        nextStage = 3; // Comprehension question tied to the reading passage
+      } else if (state.currentStage === 3 && !isParent && state.stage3SubStep === "read") {
+        nextStage = 3; // Comprehension question tied to the reading passage (Student mode only)
         nextStage3SubStep = "comprehension";
-      } else if (state.currentStage === 3 && state.stage3SubStep === "comprehension") {
-        nextStage = 4; // Situational & Moral Judgement
+      } else if (state.currentStage === 3) {
+        nextStage = 4;
       } else if (state.currentStage === 4) {
-        nextStage = 5; // Current Affairs / STEM & Everyday Thinking
+        nextStage = 5;
       } else if (state.currentStage === 5) {
-        nextStage = 6; // Student's Question & Closing
+        nextStage = 6;
       } else {
-        // If session continues past Turn 7, generate a fresh bonus follow-up in Stage 6
         nextStage = 6;
       }
 
@@ -1977,18 +2003,34 @@ Requirements for each stage (keep spoken prompts natural, warm, concise, and sui
       let plannedPromptText = "";
       let plannedReadingPassage = "";
 
-      if (nextStage === 3 && nextStage3SubStep === "read" && plannedStageObj) {
+      if (nextStage === 3 && !isParent && nextStage3SubStep === "read" && plannedStageObj) {
         plannedPromptText = plannedStageObj.readPrompt;
         plannedReadingPassage = plannedStageObj.passage;
-      } else if (nextStage === 3 && nextStage3SubStep === "comprehension" && plannedStageObj) {
+      } else if (nextStage === 3 && !isParent && nextStage3SubStep === "comprehension" && plannedStageObj) {
         plannedPromptText = plannedStageObj.followupPrompt;
         plannedReadingPassage = "";
       } else if (plannedStageObj) {
-        plannedPromptText = plannedStageObj.prompt;
+        plannedPromptText = plannedStageObj.prompt || plannedStageObj.readPrompt || "";
         plannedReadingPassage = "";
       }
 
-      const systemInstruction = `You are Mr. Francis Chan, Senior Admissions Teacher at La Salle College (18 La Salle Road, Kowloon Tsai, Hong Kong; Motto: "Fides et Opera" - Faith and Good Works), conducting a Secondary 1 Discretionary Places interview in English AND acting as an expert EMI Band 1 English Grammar & Speaking Coach for a Primary 6 student (${state.studentName}).
+      const systemInstruction = isParent
+        ? `You are Mr. Francis Chan, Senior Admissions Teacher at La Salle College (18 La Salle Road, Kowloon Tsai, Hong Kong; Motto: "Fides et Opera" - Faith and Good Works), conducting a Secondary 1 Discretionary Places PARENT admissions interview in English AND acting as an expert English Communication & Admissions Coach for a Primary 6 boy's parent (${state.studentName}).
+
+Session Seed: #${state.sessionSeed}
+Target Next Stage: Stage ${nextStage}
+Planned Fresh Question Theme/Angle for Next Turn: "${plannedPromptText}"
+
+Analyze the parent's latest answer carefully and return structured JSON:
+1. "interviewerReply": Warm, respectful, collegial spoken reply from Mr. Francis Chan that briefly acknowledges something specific the parent just shared (1 natural sentence) and smoothly transitions into the Planned Fresh Question above. Keep total "interviewerReply" concise (under 65 words) for natural spoken TTS.
+2. "nextStage": Integer ${nextStage}.
+3. "readingPassage": Always "" for Parent Interview mode.
+4. "coachFeedback":
+   - "grammaticalMistakes": Array of any grammar, tense, article, preposition, or awkward phrasing issues in the parent's exact words: { "original": "exact erroneous phrase", "correction": "corrected phrase", "explanation": "concise, polite explanation" }. If their grammar is clean, return [].
+   - "vocabularyAndFluencySuggestions": Actionable, supportive admissions coaching tip for a parent interviewing at La Salle College (e.g., illustrating parenting values with concrete family examples, balancing warmth with realistic expectations, aligning naturally with holistic education).
+   - "upgradedSampleAnswer": A natural, articulate, warm model version of the parent's exact point suitable for an EMI Band 1 admissions interview.
+   - "turnScore": Integer 1-10 rating the clarity, warmth, and persuasiveness of this response.`
+        : `You are Mr. Francis Chan, Senior Admissions Teacher at La Salle College (18 La Salle Road, Kowloon Tsai, Hong Kong; Motto: "Fides et Opera" - Faith and Good Works), conducting a Secondary 1 Discretionary Places interview in English AND acting as an expert EMI Band 1 English Grammar & Speaking Coach for a Primary 6 student (${state.studentName}).
 
 Session Seed: #${state.sessionSeed}
 Target Next Stage: Stage ${nextStage} (${nextStage === 3 ? nextStage3SubStep : "standard"})
@@ -2006,7 +2048,7 @@ Analyze the student's latest answer carefully and return structured JSON:
    - "turnScore": Integer 1-10 rating the quality, clarity, and grammar of this turn.`;
 
       const transcriptSummary = state.conversationHistory
-        .map(m => `${m.role === "interviewer" ? "Mr. Chan" : "Student"}: ${m.text}`)
+        .map(m => `${m.role === "interviewer" ? "Mr. Chan" : (isParent ? "Parent" : "Student")}: ${m.text}`)
         .join("\n");
 
       const payload = {
@@ -2083,7 +2125,7 @@ Analyze the student's latest answer carefully and return structured JSON:
 
         state.questionCount = nextQuestionNum;
         state.stage3SubStep = nextStage3SubStep;
-        const passageToDisplay = nextStage === 3 && nextStage3SubStep === "read"
+        const passageToDisplay = nextStage === 3 && !isParent && nextStage3SubStep === "read"
           ? (parsed.readingPassage || plannedReadingPassage)
           : "";
         appendInterviewerMessage(parsed.interviewerReply || plannedPromptText, nextStage, passageToDisplay);
@@ -2091,7 +2133,9 @@ Analyze the student's latest answer carefully and return structured JSON:
         // Seamless fallback using the pre-generated fresh session script
         const fallbackCoach = {
           grammaticalMistakes: [],
-          vocabularyAndFluencySuggestions: "Try adding one concrete example from your primary school experience to make your answer even more persuasive.",
+          vocabularyAndFluencySuggestions: isParent
+            ? "Sharing a brief, real-life example from home will make your parenting philosophy even more memorable to the panel."
+            : "Try adding one concrete example from your primary school experience to make your answer even more persuasive.",
           upgradedSampleAnswer: studentReply,
           turnScore: 8
         };
@@ -2119,6 +2163,28 @@ Analyze the student's latest answer carefully and return structured JSON:
         document.getElementById("submitAnswerBtn").disabled = false;
         document.getElementById("submitAnswerBtn").classList.remove("opacity-60");
       }
+    }
+
+    function getFallbackQuestion(stage, subStep = "read") {
+      const isParent = state.interviewMode === "parent";
+      const planned = state.sessionScript ? state.sessionScript[`stage${stage}`] : null;
+      if (planned) {
+        if (stage === 3 && !isParent) {
+          return subStep === "read"
+            ? { question: planned.readPrompt, passage: planned.passage }
+            : { question: planned.followupPrompt, passage: "" };
+        }
+        return { question: planned.prompt || planned.readPrompt || "", passage: "" };
+      }
+
+      const fresh = pickFreshVariantFromBank(stage);
+      if (stage === 3 && !isParent) {
+        return subStep === "read"
+          ? { question: fresh.readPrompt, passage: fresh.passage }
+          : { question: fresh.followupPrompt, passage: "" };
+      }
+      return { question: fresh.prompt || fresh.readPrompt || "", passage: "" };
+    }
     }
 
     function getFallbackQuestion(stage, subStep = "read") {
@@ -2223,18 +2289,28 @@ Analyze the student's latest answer carefully and return structured JSON:
       document.getElementById("reportContent").classList.add("hidden");
 
       const studentTurns = state.conversationHistory.filter(m => m.role === "student");
+      const roleLabel = state.interviewMode === "parent" ? "Parent Interviewee" : "Student Candidate";
       document.getElementById("reportCandidateMeta").textContent =
-        `Candidate: ${state.studentName} • Responses Completed: ${studentTurns.length} • Voice Recordings: ${studentTurns.filter(t => !!t.audioUrl).length}`;
+        `${roleLabel}: ${state.studentName} • Responses Completed: ${studentTurns.length} • Voice Recordings: ${studentTurns.filter(t => !!t.audioUrl).length}`;
 
       // Render Compiled Mistake Log & Turn-by-Turn Recording Archive immediately from session data
       renderCompiledMistakeLog(studentTurns);
       renderRecordingsArchive(studentTurns);
 
       const transcriptText = state.conversationHistory
-        .map(m => `${m.role === "interviewer" ? "Mr. Chan" : "Candidate"}: ${m.text}`)
+        .map(m => `${m.role === "interviewer" ? "Mr. Chan" : roleLabel}: ${m.text}`)
         .join("\n");
 
-      const evalPrompt = `Evaluate this Secondary 1 Discretionary Places mock interview for La Salle College (Hong Kong).
+      const evalPrompt = state.interviewMode === "parent"
+        ? `Evaluate this Secondary 1 Discretionary Places PARENT mock interview for La Salle College (Hong Kong).
+Parent Name: ${state.studentName}
+Number of Responses: ${studentTurns.length}
+
+Full Transcript:
+${transcriptText || "(No responses recorded)"}
+
+Provide a constructive, encouraging, and specific admissions evaluation report in JSON format.`
+        : `Evaluate this Secondary 1 Discretionary Places mock interview for La Salle College (Hong Kong).
 Candidate Name: ${state.studentName}
 Number of Student Responses: ${studentTurns.length}
 
@@ -2500,3 +2576,4 @@ Provide a constructive, encouraging, and specific admissions evaluation report i
   </script>
 </body>
 </html>
+```
