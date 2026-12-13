@@ -772,7 +772,177 @@
     // Comprehensive Multi-Variant Offline Bank for Student Mode
     const QUESTION_BANK = {
       1: [
-// ... existing code ... -->
+        {
+          id: "s1_strengths_hobbies",
+          angle: "Personal Strengths, Hobbies & Primary School Life",
+          prompt: "Good morning! Welcome to La Salle College. Thank you for coming in today. To start off, could you please tell me a little bit about yourself, your hobbies, and what you enjoy most about your primary school life?"
+        },
+        {
+          id: "s1_proudest_achievement",
+          angle: "Proudest Achievement in Primary 5 or 6",
+          prompt: "Good morning and welcome to La Salle College! We are very pleased to meet you. To begin, could you introduce yourself briefly and share one achievement from Primary 5 or 6 that you are truly proud of?"
+        },
+        {
+          id: "s1_weekend_routine_family",
+          angle: "Weekend Family Routine & Personal Interests",
+          prompt: "Welcome to La Salle College! Please make yourself comfortable. Tell me your name, a bit about your family, and how you usually spend a typical Saturday when you are not studying."
+        },
+        {
+          id: "s1_favorite_subject_curiosity",
+          angle: "Favorite Subject & Intellectual Curiosity",
+          prompt: "Good morning! Thank you for joining us today. Could you introduce yourself and tell me which subject in primary school sparks your curiosity the most, and why?"
+        },
+        {
+          id: "s1_three_words_character",
+          angle: "Three Words Describing Your Character",
+          prompt: "Welcome to La Salle College! To help us get to know you, please introduce yourself and tell me three words your classmates or teachers would use to describe you—and why."
+        },
+        {
+          id: "s1_favorite_book_role_model",
+          angle: "Favorite Book or Inspiring Role Model",
+          prompt: "Good morning! It is wonderful to meet you today. After giving a short self-introduction, could you tell me about a book you recently enjoyed or someone who inspires you?"
+        }
+      ],
+      2: [
+        {
+          id: "s2_why_lasalle_distinctive",
+          angle: "Why La Salle College Over Other Secondary Schools",
+          prompt: "There are many fine secondary schools in Hong Kong. Why do you hope to join La Salle College specifically, and what do you know about our school's traditions?"
+        },
+        {
+          id: "s2_motto_fides_et_opera",
+          angle: "School Motto 'Fides et Opera' (Faith and Good Works)",
+          prompt: "Our school motto is 'Fides et Opera', which means Faith and Good Works. In your own words, what does doing 'good works' mean to a Secondary 1 boy?"
+        },
+        {
+          id: "s2_eca_team_contribution",
+          angle: "Contributing to School Teams, Music, or Clubs",
+          prompt: "La Salle College is well known for balancing academics with sports, music, and debate. Which school team or club would you most like to join, and how could you contribute to it?"
+        },
+        {
+          id: "s2_lasallian_brotherhood",
+          angle: "Meaning of Lasallian Brotherhood",
+          prompt: "Students and alumni often talk about the 'Lasallian Spirit' and brotherhood here at 18 La Salle Road. What do you think makes a good brother and classmate in an all-boys school?"
+        },
+        {
+          id: "s2_empathy_serving_underprivileged",
+          angle: "Serving the Underprivileged & Community",
+          prompt: "Our founder, St. John Baptist de La Salle, dedicated his life to helping young people in need. Have you ever taken part in voluntary service or helped someone younger than you?"
+        },
+        {
+          id: "s2_transition_primary_to_s1",
+          angle: "Excitement & Readiness for Secondary 1",
+          prompt: "Stepping up from Primary 6 to Secondary 1 at La Salle College brings new subjects and greater independence. What are you most excited about—and how will you prepare yourself?"
+        }
+      ],
+      3: [
+        {
+          id: "s3_passage_victoria_harbour",
+          angle: "Reading Aloud: Hong Kong Harbour & Community Care",
+          passage: "Every morning along Victoria Harbour, ferries glide across the water while joggers greet one another with warm smiles. Although Hong Kong is famous for its towering skyscrapers and busy streets, its true strength lies in the kindness of its people. When students take time to care for their neighbors and protect their environment, even small daily actions can brighten the entire community.",
+          readPrompt: "Now we come to our reading section. Please look at the short passage on your screen and read it aloud clearly at a steady, natural pace.",
+          followupPrompt: "Thank you for reading that passage. According to the text, what is Hong Kong's true strength, and what is one small action you do to care for your community?"
+        },
+        {
+          id: "s3_passage_sportsmanship_relay",
+          angle: "Reading Aloud: Teamwork & Sportsmanship on the Track",
+          passage: "During an inter-school relay race, speed alone never guarantees victory. Each runner must trust their teammates and pass the baton smoothly within the changeover zone. Even if a team falls behind in the first lap, encouragement from the sidelines can lift everyone's spirits. True champions celebrate fair play and respect their opponents whether they win or lose.",
+          readPrompt: "Please read the passage shown on your screen aloud clearly, paying attention to punctuation and expression.",
+          followupPrompt: "Well read! Why does the passage say speed alone does not guarantee victory in a relay race, and how do you encourage teammates when things get tough?"
+        },
+        {
+          id: "s3_passage_curiosity_science",
+          angle: "Reading Aloud: Scientific Curiosity & Asking Questions",
+          passage: "Great discoveries rarely begin with easy answers; they almost always start with a curious question. When young learners observe nature closely, test their ideas patiently, and learn from mistakes, science becomes an exciting adventure. Whether building a simple bridge from wooden sticks or coding a tiny robot, teamwork turns imagination into real inventions.",
+          readPrompt: "Let's move to reading aloud. Please read the paragraph displayed on your screen with clear pronunciation.",
+          followupPrompt: "Thank you. The passage mentions learning from mistakes during experiments. Tell me about a time you made a mistake while learning something new and how you fixed it."
+        },
+        {
+          id: "s3_passage_music_orchestra",
+          angle: "Reading Aloud: Harmony in a School Orchestra",
+          passage: "In a symphony orchestra, dozens of musicians play different instruments, from violins and flutes to timpani drums. No single instrument tries to drown out the others. Instead, every player listens carefully to the conductor and to the musicians seated beside them. When everyone plays their part with discipline and passion, simple notes blend into unforgettable harmony.",
+          readPrompt: "Please look at the short passage on your screen now and read it aloud clearly and confidently.",
+          followupPrompt: "Nice reading! What lesson can students learn from how musicians listen to one another in an orchestra?"
+        },
+        {
+          id: "s3_passage_urban_parks_nature",
+          angle: "Reading Aloud: Green Country Parks of Hong Kong",
+          passage: "Just twenty minutes away from crowded shopping districts, Hong Kong's country parks offer peaceful trails, sparkling reservoirs, and rare native birds. Hikers who follow the leave-no-trace rule help preserve these hills for future generations. Exploring nature reminds busy students to slow down, appreciate biodiversity, and protect our planet.",
+          readPrompt: "Please read the passage on your screen aloud at a comfortable, clear pace.",
+          followupPrompt: "Thank you! What does the 'leave-no-trace' rule mean when visiting country parks, and why is it important for Hong Kong?"
+        },
+        {
+          id: "s3_passage_reading_books_empathy",
+          angle: "Reading Aloud: How Books Build Empathy",
+          passage: "Opening a good book is like stepping into another person's shoes. Through stories set in distant countries or different eras, readers experience challenges they might never face in daily life. Over time, reading not only strengthens vocabulary and imagination, but also teaches us patience, empathy, and respect for people whose backgrounds differ from our own.",
+          readPrompt: "Let's do a short reading aloud exercise. Please read the passage on your screen clearly.",
+          followupPrompt: "Well done. How does the passage say reading stories helps us treat other people in real life?"
+        }
+      ],
+      4: [
+        {
+          id: "s4_referee_missed_foul",
+          angle: "Sportsmanship: Referee Misses a Foul Favoring Your Team",
+          prompt: "Imagine you are playing in an important inter-school basketball or football match, and the referee misses a foul that favors your team in the final minute. What would you do?"
+        },
+        {
+          id: "s4_classmate_copying_homework",
+          angle: "Honesty & Friendship: Classmate Asks to Copy Homework",
+          prompt: "Suppose your close friend forgot to do his English homework and asks to copy yours ten minutes before class starts. How would you handle this situation?"
+        },
+        {
+          id: "s4_group_project_not_contributing",
+          angle: "Teamwork: Group Member Not Doing Their Share",
+          prompt: "You are leading a four-person science project, and one teammate keeps playing games instead of finishing his slides two days before the presentation. How would you resolve this?"
+        },
+        {
+          id: "s4_found_octopus_card_mtr",
+          angle: "Integrity: Finding a Student Octopus Card & Cash",
+          prompt: "On your way to school on the MTR, you find a wallet containing a student Octopus card and two hundred dollars on the seat beside you. What steps would you take?"
+        },
+        {
+          id: "s4_new_transfer_student_alone",
+          angle: "Brotherhood & Inclusion: New Classmate Sitting Alone",
+          prompt: "In the first week of Secondary 1, you notice a new classmate from another district eating lunch alone every day and looking nervous. What would you do?"
+        },
+        {
+          id: "s4_accidentally_broke_lab_equipment",
+          angle: "Courage & Accountability: Breaking Equipment in Science Lab",
+          prompt: "Imagine you accidentally knock over and crack a glass beaker in the science laboratory when nobody else is looking. What would you do next?"
+        }
+      ],
+      5: [
+        {
+          id: "s5_screen_time_study_balance",
+          angle: "Digital Habits: Balancing Smartphones, Gaming & Study",
+          prompt: "Many Primary 6 and Secondary 1 students enjoy mobile games or watching online videos. How do you manage your screen time so it does not affect your studies or sleep?"
+        },
+        {
+          id: "s5_hk_sustainability_plastic_free",
+          angle: "Hong Kong Current Affairs: Reducing Single-Use Plastics",
+          prompt: "Hong Kong has been encouraging residents and restaurants to cut down on single-use plastics. What changes have you noticed, and how can students help make our school greener?"
+        },
+        {
+          id: "s5_ai_in_learning_ethics",
+          angle: "STEM & Future Thinking: Using AI Responsibly for Learning",
+          prompt: "Artificial Intelligence tools can now answer questions and write essays in seconds. How should a responsible student use AI to learn without becoming lazy?"
+        },
+        {
+          id: "s5_hk_cultural_ambassador",
+          angle: "Civic Pride: Hosting an Exchange Student in Hong Kong",
+          prompt: "If an exchange student from overseas visited Hong Kong for one day and you were his host, which two places would you take him to see and why?"
+        },
+        {
+          id: "s5_healthy_lifestyle_youth",
+          angle: "Health & Wellbeing: Staying Active & Resilient",
+          prompt: "Secondary school life can be busy with homework and activities. What habits keep your body healthy and your mind calm when you feel stressed?"
+        },
+        {
+          id: "s5_invention_for_elderly_hk",
+          angle: "STEM & Empathy: Designing an Invention for Elderly Citizens",
+          prompt: "Hong Kong has a growing elderly population. If you could invent one simple gadget or app to make daily life easier for senior citizens, what would it do?"
+        }
+      ],
       6: [
         {
           id: "s6_question_for_panel",
@@ -943,6 +1113,118 @@
       interviewMode: "student", // "student" | "parent"
       studentName: "",
       sessionSeed: "",
+      isInterviewActive: false,
+      isMuted: false,
+      isRecording: false,
+      isProcessingAI: false,
+      secondsRemaining: 600,
+      timerInterval: null,
+      currentStage: 1,
+      questionCount: 0,
+      stage3SubStep: "read",
+      currentQuestion: "",
+      currentReadingPassage: "",
+      lastSpokenText: "",
+      selectedVoiceURI: "",
+      sessionScript: null,
+      conversationHistory: [],
+      recognition: null,
+      mediaRecorder: null,
+      micStream: null,
+      audioChunks: [],
+      pendingAudioUrl: null,
+      pendingAudioDuration: 0,
+      recordStartTime: 0,
+      recordTimerInterval: null,
+      audioContext: null,
+      analyserNode: null,
+      visualizerRafId: null
+    };
+
+    // =========================================================================
+    // 0. INITIALIZATION & QUESTION VARIETY TRACKING
+    // =========================================================================
+    window.onload = function () {
+      populateVoices();
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+      setupSpeechRecognition();
+      updateUsedHistoryUI();
+    };
+
+    function populateVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const englishVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+      const list = englishVoices.length > 0 ? englishVoices : voices;
+
+      const select1 = document.getElementById("voiceSelect");
+      const select2 = document.getElementById("headerVoiceSelect");
+      if (!select1) return;
+
+      if (list.length === 0) {
+        select1.innerHTML = '<option value="">Default System English Voice</option>';
+        if (select2) select2.innerHTML = '<option value="">Default Voice</option>';
+        return;
+      }
+
+      const preferred =
+        list.find(v => /daniel|arthur|oliver|george|uk|british|en-gb/i.test(v.name + " " + v.lang)) ||
+        list[0];
+
+      if (!state.selectedVoiceURI && preferred) {
+        state.selectedVoiceURI = preferred.voiceURI;
+      }
+
+      const optionsHTML = list
+        .map(v => `<option value="${escapeHTML(v.voiceURI)}" ${v.voiceURI === state.selectedVoiceURI ? "selected" : ""}>${escapeHTML(v.name)} (${escapeHTML(v.lang)})</option>`)
+        .join("");
+
+      select1.innerHTML = optionsHTML;
+      if (select2) select2.innerHTML = optionsHTML;
+
+      select1.onchange = (e) => syncVoiceSelection(e.target.value);
+    }
+
+    function generateSessionSeed() {
+      return Math.random().toString(36).substring(2, 6).toUpperCase();
+    }
+
+    function getUsedQuestionHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_USED_QUESTIONS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function recordUsedQuestionIds(ids) {
+      try {
+        const existing = getUsedQuestionHistory();
+        const merged = Array.from(new Set([...existing, ...ids.filter(Boolean)])).slice(-60);
+        localStorage.setItem(STORAGE_KEY_USED_QUESTIONS, JSON.stringify(merged));
+        updateUsedHistoryUI();
+      } catch (e) {}
+    }
+
+    function updateUsedHistoryUI() {
+      const el = document.getElementById("usedHistorySummary");
+      if (!el) return;
+      const count = getUsedQuestionHistory().length;
+      el.textContent = `${count} past question${count === 1 ? "" : "s"} tracked (zero repeats)`;
+    }
+
+    function resetQuestionHistory() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_USED_QUESTIONS);
+      } catch (e) {}
+      updateUsedHistoryUI();
+      showToast("Question history cleared! All questions are back in rotation.");
+    }
+
     function getActiveStagesList() {
       return state.interviewMode === "parent" ? PARENT_STAGES : STUDENT_STAGES;
     }
@@ -2183,27 +2465,6 @@ Analyze the student's latest answer carefully and return structured JSON:
           : { question: fresh.followupPrompt, passage: "" };
       }
       return { question: fresh.prompt || fresh.readPrompt || "", passage: "" };
-    }
-    }
-
-    function getFallbackQuestion(stage, subStep = "read") {
-      const planned = state.sessionScript ? state.sessionScript[`stage${stage}`] : null;
-      if (planned) {
-        if (stage === 3) {
-          return subStep === "read"
-            ? { question: planned.readPrompt, passage: planned.passage }
-            : { question: planned.followupPrompt, passage: "" };
-        }
-        return { question: planned.prompt, passage: "" };
-      }
-
-      const fresh = pickFreshVariantFromBank(stage);
-      if (stage === 3) {
-        return subStep === "read"
-          ? { question: fresh.readPrompt, passage: fresh.passage }
-          : { question: fresh.followupPrompt, passage: "" };
-      }
-      return { question: fresh.prompt, passage: "" };
     }
 
     // =========================================================================
