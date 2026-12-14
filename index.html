@@ -300,8 +300,8 @@
                 <div class="flex items-center gap-2.5">
                   <i class="fa-solid fa-shuffle text-lasalle-maroon text-sm"></i>
                   <div>
-                    <p class="text-xs font-bold text-lasalle-navy">Fresh Question Engine Active</p>
-                    <p id="usedHistorySummary" class="text-[11px] text-slate-600">0 past questions tracked (zero repeats)</p>
+                    <p id="questionBankTitle" class="text-xs font-bold text-lasalle-navy">20-Question Student Bank Active</p>
+                    <p id="usedHistorySummary" class="text-[11px] text-slate-600">0 of 20 questions tracked (zero repeats)</p>
                   </div>
                 </div>
                 <button
@@ -769,341 +769,242 @@
       { id: 6, name: "Stage 6 of 6 • Parents' Questions & Closing" }
     ];
 
-    // Comprehensive Multi-Variant Offline Bank for Student Mode
+    // Comprehensive 20-Question Bank for Student Mode (Distributed across Stages 1 to 6)
     const QUESTION_BANK = {
       1: [
         {
           id: "s1_strengths_hobbies",
-          angle: "Personal Strengths, Hobbies & Primary School Life",
+          angle: "Q1 • Personal Strengths, Hobbies & Primary School Life",
           prompt: "Good morning! Welcome to La Salle College. Thank you for coming in today. To start off, could you please tell me a little bit about yourself, your hobbies, and what you enjoy most about your primary school life?"
         },
         {
           id: "s1_proudest_achievement",
-          angle: "Proudest Achievement in Primary 5 or 6",
+          angle: "Q2 • Proudest Achievement in Primary 5 or 6",
           prompt: "Good morning and welcome to La Salle College! We are very pleased to meet you. To begin, could you introduce yourself briefly and share one achievement from Primary 5 or 6 that you are truly proud of?"
         },
         {
           id: "s1_weekend_routine_family",
-          angle: "Weekend Family Routine & Personal Interests",
+          angle: "Q3 • Weekend Family Routine & Personal Interests",
           prompt: "Welcome to La Salle College! Please make yourself comfortable. Tell me your name, a bit about your family, and how you usually spend a typical Saturday when you are not studying."
         },
         {
           id: "s1_favorite_subject_curiosity",
-          angle: "Favorite Subject & Intellectual Curiosity",
+          angle: "Q4 • Favorite Subject & Intellectual Curiosity",
           prompt: "Good morning! Thank you for joining us today. Could you introduce yourself and tell me which subject in primary school sparks your curiosity the most, and why?"
-        },
-        {
-          id: "s1_three_words_character",
-          angle: "Three Words Describing Your Character",
-          prompt: "Welcome to La Salle College! To help us get to know you, please introduce yourself and tell me three words your classmates or teachers would use to describe you—and why."
-        },
-        {
-          id: "s1_favorite_book_role_model",
-          angle: "Favorite Book or Inspiring Role Model",
-          prompt: "Good morning! It is wonderful to meet you today. After giving a short self-introduction, could you tell me about a book you recently enjoyed or someone who inspires you?"
         }
       ],
       2: [
         {
           id: "s2_why_lasalle_distinctive",
-          angle: "Why La Salle College Over Other Secondary Schools",
+          angle: "Q5 • Why La Salle College Over Other Secondary Schools",
           prompt: "There are many fine secondary schools in Hong Kong. Why do you hope to join La Salle College specifically, and what do you know about our school's traditions?"
         },
         {
           id: "s2_motto_fides_et_opera",
-          angle: "School Motto 'Fides et Opera' (Faith and Good Works)",
+          angle: "Q6 • School Motto 'Fides et Opera' (Faith and Good Works)",
           prompt: "Our school motto is 'Fides et Opera', which means Faith and Good Works. In your own words, what does doing 'good works' mean to a Secondary 1 boy?"
         },
         {
           id: "s2_eca_team_contribution",
-          angle: "Contributing to School Teams, Music, or Clubs",
+          angle: "Q7 • Contributing to School Teams, Music, or Clubs",
           prompt: "La Salle College is well known for balancing academics with sports, music, and debate. Which school team or club would you most like to join, and how could you contribute to it?"
         },
         {
           id: "s2_lasallian_brotherhood",
-          angle: "Meaning of Lasallian Brotherhood",
+          angle: "Q8 • Meaning of Lasallian Brotherhood",
           prompt: "Students and alumni often talk about the 'Lasallian Spirit' and brotherhood here at 18 La Salle Road. What do you think makes a good brother and classmate in an all-boys school?"
-        },
-        {
-          id: "s2_empathy_serving_underprivileged",
-          angle: "Serving the Underprivileged & Community",
-          prompt: "Our founder, St. John Baptist de La Salle, dedicated his life to helping young people in need. Have you ever taken part in voluntary service or helped someone younger than you?"
-        },
-        {
-          id: "s2_transition_primary_to_s1",
-          angle: "Excitement & Readiness for Secondary 1",
-          prompt: "Stepping up from Primary 6 to Secondary 1 at La Salle College brings new subjects and greater independence. What are you most excited about—and how will you prepare yourself?"
         }
       ],
       3: [
         {
           id: "s3_passage_victoria_harbour",
-          angle: "Reading Aloud: Hong Kong Harbour & Community Care",
+          angle: "Q9 • Reading Aloud: Hong Kong Harbour & Community Care",
           passage: "Every morning along Victoria Harbour, ferries glide across the water while joggers greet one another with warm smiles. Although Hong Kong is famous for its towering skyscrapers and busy streets, its true strength lies in the kindness of its people. When students take time to care for their neighbors and protect their environment, even small daily actions can brighten the entire community.",
           readPrompt: "Now we come to our reading section. Please look at the short passage on your screen and read it aloud clearly at a steady, natural pace.",
           followupPrompt: "Thank you for reading that passage. According to the text, what is Hong Kong's true strength, and what is one small action you do to care for your community?"
         },
         {
           id: "s3_passage_sportsmanship_relay",
-          angle: "Reading Aloud: Teamwork & Sportsmanship on the Track",
+          angle: "Q10 • Reading Aloud: Teamwork & Sportsmanship on the Track",
           passage: "During an inter-school relay race, speed alone never guarantees victory. Each runner must trust their teammates and pass the baton smoothly within the changeover zone. Even if a team falls behind in the first lap, encouragement from the sidelines can lift everyone's spirits. True champions celebrate fair play and respect their opponents whether they win or lose.",
           readPrompt: "Please read the passage shown on your screen aloud clearly, paying attention to punctuation and expression.",
           followupPrompt: "Well read! Why does the passage say speed alone does not guarantee victory in a relay race, and how do you encourage teammates when things get tough?"
         },
         {
           id: "s3_passage_curiosity_science",
-          angle: "Reading Aloud: Scientific Curiosity & Asking Questions",
+          angle: "Q11 • Reading Aloud: Scientific Curiosity & Asking Questions",
           passage: "Great discoveries rarely begin with easy answers; they almost always start with a curious question. When young learners observe nature closely, test their ideas patiently, and learn from mistakes, science becomes an exciting adventure. Whether building a simple bridge from wooden sticks or coding a tiny robot, teamwork turns imagination into real inventions.",
           readPrompt: "Let's move to reading aloud. Please read the paragraph displayed on your screen with clear pronunciation.",
           followupPrompt: "Thank you. The passage mentions learning from mistakes during experiments. Tell me about a time you made a mistake while learning something new and how you fixed it."
         },
         {
           id: "s3_passage_music_orchestra",
-          angle: "Reading Aloud: Harmony in a School Orchestra",
+          angle: "Q12 • Reading Aloud: Harmony in a School Orchestra",
           passage: "In a symphony orchestra, dozens of musicians play different instruments, from violins and flutes to timpani drums. No single instrument tries to drown out the others. Instead, every player listens carefully to the conductor and to the musicians seated beside them. When everyone plays their part with discipline and passion, simple notes blend into unforgettable harmony.",
           readPrompt: "Please look at the short passage on your screen now and read it aloud clearly and confidently.",
           followupPrompt: "Nice reading! What lesson can students learn from how musicians listen to one another in an orchestra?"
-        },
-        {
-          id: "s3_passage_urban_parks_nature",
-          angle: "Reading Aloud: Green Country Parks of Hong Kong",
-          passage: "Just twenty minutes away from crowded shopping districts, Hong Kong's country parks offer peaceful trails, sparkling reservoirs, and rare native birds. Hikers who follow the leave-no-trace rule help preserve these hills for future generations. Exploring nature reminds busy students to slow down, appreciate biodiversity, and protect our planet.",
-          readPrompt: "Please read the passage on your screen aloud at a comfortable, clear pace.",
-          followupPrompt: "Thank you! What does the 'leave-no-trace' rule mean when visiting country parks, and why is it important for Hong Kong?"
-        },
-        {
-          id: "s3_passage_reading_books_empathy",
-          angle: "Reading Aloud: How Books Build Empathy",
-          passage: "Opening a good book is like stepping into another person's shoes. Through stories set in distant countries or different eras, readers experience challenges they might never face in daily life. Over time, reading not only strengthens vocabulary and imagination, but also teaches us patience, empathy, and respect for people whose backgrounds differ from our own.",
-          readPrompt: "Let's do a short reading aloud exercise. Please read the passage on your screen clearly.",
-          followupPrompt: "Well done. How does the passage say reading stories helps us treat other people in real life?"
         }
       ],
       4: [
         {
           id: "s4_referee_missed_foul",
-          angle: "Sportsmanship: Referee Misses a Foul Favoring Your Team",
+          angle: "Q13 • Sportsmanship: Referee Misses a Foul Favoring Your Team",
           prompt: "Imagine you are playing in an important inter-school basketball or football match, and the referee misses a foul that favors your team in the final minute. What would you do?"
         },
         {
           id: "s4_classmate_copying_homework",
-          angle: "Honesty & Friendship: Classmate Asks to Copy Homework",
+          angle: "Q14 • Honesty & Friendship: Classmate Asks to Copy Homework",
           prompt: "Suppose your close friend forgot to do his English homework and asks to copy yours ten minutes before class starts. How would you handle this situation?"
         },
         {
           id: "s4_group_project_not_contributing",
-          angle: "Teamwork: Group Member Not Doing Their Share",
+          angle: "Q15 • Teamwork: Group Member Not Doing Their Share",
           prompt: "You are leading a four-person science project, and one teammate keeps playing games instead of finishing his slides two days before the presentation. How would you resolve this?"
         },
         {
           id: "s4_found_octopus_card_mtr",
-          angle: "Integrity: Finding a Student Octopus Card & Cash",
+          angle: "Q16 • Integrity: Finding a Student Octopus Card & Cash",
           prompt: "On your way to school on the MTR, you find a wallet containing a student Octopus card and two hundred dollars on the seat beside you. What steps would you take?"
-        },
-        {
-          id: "s4_new_transfer_student_alone",
-          angle: "Brotherhood & Inclusion: New Classmate Sitting Alone",
-          prompt: "In the first week of Secondary 1, you notice a new classmate from another district eating lunch alone every day and looking nervous. What would you do?"
-        },
-        {
-          id: "s4_accidentally_broke_lab_equipment",
-          angle: "Courage & Accountability: Breaking Equipment in Science Lab",
-          prompt: "Imagine you accidentally knock over and crack a glass beaker in the science laboratory when nobody else is looking. What would you do next?"
         }
       ],
       5: [
         {
           id: "s5_screen_time_study_balance",
-          angle: "Digital Habits: Balancing Smartphones, Gaming & Study",
+          angle: "Q17 • Digital Habits: Balancing Smartphones, Gaming & Study",
           prompt: "Many Primary 6 and Secondary 1 students enjoy mobile games or watching online videos. How do you manage your screen time so it does not affect your studies or sleep?"
         },
         {
           id: "s5_hk_sustainability_plastic_free",
-          angle: "Hong Kong Current Affairs: Reducing Single-Use Plastics",
+          angle: "Q18 • Hong Kong Current Affairs: Reducing Single-Use Plastics",
           prompt: "Hong Kong has been encouraging residents and restaurants to cut down on single-use plastics. What changes have you noticed, and how can students help make our school greener?"
         },
         {
           id: "s5_ai_in_learning_ethics",
-          angle: "STEM & Future Thinking: Using AI Responsibly for Learning",
+          angle: "Q19 • STEM & Future Thinking: Using AI Responsibly for Learning",
           prompt: "Artificial Intelligence tools can now answer questions and write essays in seconds. How should a responsible student use AI to learn without becoming lazy?"
-        },
-        {
-          id: "s5_hk_cultural_ambassador",
-          angle: "Civic Pride: Hosting an Exchange Student in Hong Kong",
-          prompt: "If an exchange student from overseas visited Hong Kong for one day and you were his host, which two places would you take him to see and why?"
-        },
-        {
-          id: "s5_healthy_lifestyle_youth",
-          angle: "Health & Wellbeing: Staying Active & Resilient",
-          prompt: "Secondary school life can be busy with homework and activities. What habits keep your body healthy and your mind calm when you feel stressed?"
-        },
-        {
-          id: "s5_invention_for_elderly_hk",
-          angle: "STEM & Empathy: Designing an Invention for Elderly Citizens",
-          prompt: "Hong Kong has a growing elderly population. If you could invent one simple gadget or app to make daily life easier for senior citizens, what would it do?"
         }
       ],
       6: [
         {
           id: "s6_question_for_panel",
-          angle: "Thoughtful Question for the Admissions Panel",
+          angle: "Q20 • Thoughtful Question for the Admissions Panel",
           prompt: "We are coming to the end of our interview today. Before we wrap up, do you have a thoughtful question you would like to ask me about life at La Salle College?"
-        },
-        {
-          id: "s6_final_message_to_school",
-          angle: "Final Message to the Admissions Committee",
-          prompt: "Thank you for sharing your thoughts so clearly today. In two or three sentences, what is the one thing you most hope our admissions teachers remember about you?"
-        },
-        {
-          id: "s6_s1_first_year_goal",
-          angle: "Personal Goal for Secondary 1",
-          prompt: "As we conclude our session, imagine yourself wearing the La Salle College uniform next September. What is one personal goal you would set for your first year?"
-        },
-        {
-          id: "s6_gratitude_and_closing",
-          angle: "Gratitude & Closing Question",
-          prompt: "You have done very well today. Before we finish, is there anything else about your talents or interests you didn't get a chance to mention, or a question for me?"
-        },
-        {
-          id: "s6_club_or_tradition_curiosity",
-          angle: "Curiosity About School Traditions",
-          prompt: "We have covered many topics over the past few minutes. To wrap up, what are you most curious to experience at La Salle College, or what would you like to ask me?"
-        },
-        {
-          id: "s6_inspirational_motto_closing",
-          angle: "Closing Reflection on Growth",
-          prompt: "Thank you for a very enjoyable conversation. As our final question, what excites you most about growing from a Primary 6 boy into a Secondary 1 young gentleman?"
         }
       ]
     };
 
-    // Comprehensive Multi-Variant Offline Bank for Parent Interview Mode
+    // Comprehensive 20-Question Bank for Parent Interview Mode (Distributed across Stages 1 to 6)
     const PARENT_QUESTION_BANK = {
       1: [
         {
           id: "p1_son_personality_strengths",
-          angle: "Son's Core Character & Strengths",
+          angle: "Q1 • Son's Core Character & Strengths",
           prompt: "Good morning and welcome to La Salle College. To begin, could you tell us about your son's personality, his strongest character traits, and one area where he is still growing?"
         },
         {
           id: "p1_proud_parenting_moment",
-          angle: "Proudest Moment Watching Your Son Grow",
+          angle: "Q2 • Proudest Moment Watching Your Son Grow",
           prompt: "Welcome! Every boy matures at his own pace in primary school. Could you share a moment over the past two years that made you particularly proud of your son's character?"
         },
         {
           id: "p1_son_interests_curiosity",
-          angle: "Son's Passions & Independent Interests",
+          angle: "Q3 • Son's Passions & Independent Interests",
           prompt: "Good morning! Outside of regular schoolwork, what activities or passions truly light your son up, and how have you nurtured those interests at home?"
         },
         {
           id: "p1_adapting_boys_school",
-          angle: "Readiness for an All-Boys EMI Environment",
+          angle: "Q4 • Readiness for an All-Boys EMI Environment",
           prompt: "Welcome to La Salle College. Transitioning to a large all-boys English-medium secondary school is a big milestone. How do you think your son will adapt to this environment?"
         }
       ],
       2: [
         {
           id: "p2_why_lasalle_family_fit",
-          angle: "Why La Salle College Fits Your Family",
+          angle: "Q5 • Why La Salle College Fits Your Family",
           prompt: "Hong Kong offers many fine secondary schools. Why do you feel La Salle College is the right educational environment for your son's next six years?"
         },
         {
           id: "p2_fides_et_opera_at_home",
-          angle: "Living Out 'Fides et Opera' at Home",
+          angle: "Q6 • Living Out 'Fides et Opera' at Home",
           prompt: "Our school motto is 'Fides et Opera'—Faith and Good Works. How do your family values align with serving others and building strong moral character?"
         },
         {
           id: "p2_holistic_vs_grades",
-          angle: "Holistic Education vs. Pure Academic Results",
+          angle: "Q7 • Holistic Education vs. Pure Academic Results",
           prompt: "La Salle College places great emphasis on sports, music, debate, and service alongside academics. How do you view the balance between examination results and all-round development?"
         },
         {
           id: "p2_lasallian_brotherhood_parent",
-          angle: "Value of Lasallian Brotherhood",
+          angle: "Q8 • Value of Lasallian Brotherhood",
           prompt: "Alumni often speak of the lifelong brotherhood built at 18 La Salle Road. What qualities in a peer group do you hope your son experiences in secondary school?"
         }
       ],
       3: [
         {
           id: "p3_parenting_style_communication",
-          angle: "Parenting Style & Open Communication",
+          angle: "Q9 • Parenting Style & Open Communication",
           prompt: "How would you describe your parenting style, and how do you keep communication open with your son as he enters his teenage years?"
         },
         {
           id: "p3_managing_academic_pressure",
-          angle: "Handling Academic Stress & Expectations",
+          angle: "Q10 • Handling Academic Stress & Expectations",
           prompt: "Secondary 1 brings new subjects and higher academic expectations. How do you help your son handle exam stress or disappointing test results constructively?"
         },
         {
           id: "p3_screen_time_discipline",
-          angle: "Screen Time & Self-Discipline at Home",
+          angle: "Q11 • Screen Time & Self-Discipline at Home",
           prompt: "Smartphones and online gaming are common distractions for teenagers today. How does your family establish healthy routines and self-discipline around screen time?"
         },
         {
           id: "p3_fostering_independence",
-          angle: "Building Independence & Responsibility",
+          angle: "Q12 • Building Independence & Responsibility",
           prompt: "In secondary school, students are expected to manage their own homework, CCA schedules, and responsibilities. How have you encouraged independence at home?"
         }
       ],
       4: [
         {
           id: "p4_scenario_son_dropped_grades",
-          angle: "Scenario: Sudden Drop in S1 Grades",
+          angle: "Q13 • Scenario: Sudden Drop in S1 Grades",
           prompt: "Suppose in his first term of Secondary 1, your son's English or Mathematics grades drop noticeably because he spends heavy time on a school sports team. How would you respond?"
         },
         {
           id: "p4_scenario_conflict_with_peer",
-          angle: "Scenario: Peer Conflict or Teasing",
+          angle: "Q14 • Scenario: Peer Conflict or Teasing",
           prompt: "Imagine your son comes home upset after a disagreement with a classmate or teammate. How would you guide him to resolve the conflict maturely?"
         },
         {
           id: "p4_scenario_son_wants_quit_eca",
-          angle: "Scenario: Wanting to Quit an Activity Mid-Year",
+          angle: "Q15 • Scenario: Wanting to Quit an Activity Mid-Year",
           prompt: "If your son joins the school orchestra or a sports squad in September and wants to quit in November because training feels tough, what advice would you give him?"
         },
         {
           id: "p4_scenario_teacher_feedback",
-          angle: "Scenario: Receiving Constructive Teacher Feedback",
+          angle: "Q16 • Scenario: Receiving Constructive Teacher Feedback",
           prompt: "Suppose a form teacher calls to share that your son has been distracted in class or missed two homework deadlines. How would you partner with the school to address it?"
         }
       ],
       5: [
         {
           id: "p5_home_school_cooperation",
-          angle: "Role of Parents in Home-School Partnership",
+          angle: "Q17 • Role of Parents in Home-School Partnership",
           prompt: "We believe strong education relies on trust between parents and teachers. In your view, what makes a healthy and constructive home-school partnership?"
         },
         {
           id: "p5_pta_and_community_involvement",
-          angle: "Contributing to the School Community",
+          angle: "Q18 • Contributing to the School Community",
           prompt: "Our Parent-Teacher Association and parent volunteers actively support school events and charity drives. How would you hope to stay involved in your son's school life?"
         },
         {
           id: "p5_teaching_empathy_service",
-          angle: "Encouraging Empathy & Community Service",
+          angle: "Q19 • Encouraging Empathy & Community Service",
           prompt: "La Salle encourages boys to care for underprivileged groups in Hong Kong. What experiences or conversations have helped your son develop empathy for others?"
-        },
-        {
-          id: "p5_handling_failure_resilience",
-          angle: "Teaching Resilience & Humility",
-          prompt: "Whether in competitions or admissions, young people inevitably face setbacks. How do you model resilience and humility for your son when things do not go as planned?"
         }
       ],
       6: [
         {
           id: "p6_parent_question_for_school",
-          angle: "Parents' Question for the Admissions Panel",
+          angle: "Q20 • Parents' Question for the Admissions Panel",
           prompt: "Thank you for sharing your insights so openly with us today. Before we conclude, do you have any questions you would like to ask us about La Salle College?"
-        },
-        {
-          id: "p6_hopes_for_six_years",
-          angle: "Hopes for Your Son After Six Years",
-          prompt: "As we wrap up our conversation, when your son graduates from Secondary 6 at La Salle College, what kind of young man do you most hope he has become?"
-        },
-        {
-          id: "p6_final_reflection_family",
-          angle: "Final Message to the Panel",
-          prompt: "We appreciate your time today. Is there anything else about your son or your family's educational philosophy that you would like our admissions team to keep in mind?"
         }
       ]
     };
@@ -1212,9 +1113,16 @@
 
     function updateUsedHistoryUI() {
       const el = document.getElementById("usedHistorySummary");
+      const titleEl = document.getElementById("questionBankTitle");
+      if (titleEl) {
+        titleEl.textContent = state.interviewMode === "parent"
+          ? "20-Question Parent Bank Active"
+          : "20-Question Student Bank Active";
+      }
       if (!el) return;
-      const count = getUsedQuestionHistory().length;
-      el.textContent = `${count} past question${count === 1 ? "" : "s"} tracked (zero repeats)`;
+      const prefix = state.interviewMode === "parent" ? "p" : "s";
+      const usedForMode = getUsedQuestionHistory().filter(id => String(id).startsWith(prefix)).length;
+      el.textContent = `${usedForMode} of 20 ${state.interviewMode} questions tracked (zero repeats)`;
     }
 
     function resetQuestionHistory() {
@@ -1222,7 +1130,7 @@
         localStorage.removeItem(STORAGE_KEY_USED_QUESTIONS);
       } catch (e) {}
       updateUsedHistoryUI();
-      showToast("Question history cleared! All questions are back in rotation.");
+      showToast("Question history cleared! All 20 Student & 20 Parent questions are back in rotation.");
     }
 
     function getActiveStagesList() {
@@ -1339,6 +1247,7 @@
           answerBoxLabel.innerHTML = '<i class="fa-solid fa-microphone-lines text-lasalle-maroon"></i><span>Your Spoken Answer (Audio Recorded + Editable Transcript)</span>';
         }
       }
+      updateUsedHistoryUI();
     }
 
     function pickFreshVariantFromBank(stageNum, extraExcludeIds = []) {
